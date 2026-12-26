@@ -1,10 +1,115 @@
 # EaysTcp
 
+[English](#english) · [Türkçe](#türkçe) · [Developer guide](https://hackpatato.github.io/EaysTcpLib/) · [Türkçe kılavuz](https://hackpatato.github.io/EaysTcpLib/tr.html)
+
+## English
+
+EaysTcp gives Go programs a TLS-protected TCP stream or a connection that sends complete messages. Try a two-person terminal chat or send an expression to a calculator over TCP.
+
+EaysTcp was developed with AI assistance for coding, testing and documentation.
+
+**Experimental.** Use test data in a controlled environment. Independent review is pending. Do not deploy in production. The client verifies the server. Your application must authenticate users and enforce access rules. A server that terminates TLS can read messages.
+
+The guide works offline. Open [docs/index.html](docs/index.html) in a browser for the full API, annotated steps, source files and troubleshooting. Search with Ctrl+K or ⌘K. Select a result with the arrow keys and Enter. The online links above require GitHub Pages to serve the repository’s `docs` directory.
+
+### Quick start
+
+Use Linux with Bash, Go 1.27, cgo enabled, a C compiler, pkg-config and OpenSSL development files supporting `SecP384r1MLKEM1024`. Both client and server builds need OpenSSL. Local checks used Go 1.27.5 and OpenSSL 4.1.1.
+
+From the repository root in terminal 1, build the examples and generate a one-day certificate for loopback. Stop if a command fails. Keep `key.pem` private and outside the repository.
+
+```sh
+go env CGO_ENABLED
+pkg-config --modversion openssl
+openssl list -tls-groups | grep SecP384r1MLKEM1024
+demo=$(mktemp -d)
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \
+  -subj /CN=localhost -addext 'subjectAltName=IP:127.0.0.1' -days 1 \
+  -keyout "$demo/key.pem" -out "$demo/cert.pem"
+go build -buildvcs=false -o "$demo/" ./examples/...
+printf 'cd "%s"\n' "$demo"
+cd "$demo"
+```
+
+Run the printed `cd` command in terminal 2. Start the left command first in each row. Both terminals stay in the temporary directory.
+
+| Tutorial | Terminal 1 | Terminal 2 | What to expect |
+| --- | --- | --- | --- |
+| [Stream server](examples/server/main.go) and [client](examples/client/main.go) | `./server` | `./client` | Prints `Merhaba EaysTcp!`. Stop the server with Ctrl+C before the next row. |
+| [Frames and ping](examples/messages/main.go) | `./messages -server` | `./messages` | Checks PONG, echoes the message and exits on both ends. |
+| [Direct chat](examples/chat/main.go) | `./chat -listen` | `./chat` | Type on either side. Press Enter to send. Type `/quit` to exit. |
+| [Calculator](examples/calculator/main.go) | `./calculator -server` | `./calculator 6 '*' 7` | The server returns `OK 42`. Stop it with Ctrl+C after trying the commands below. |
+
+**Direct chat.** One peer accepts one TCP connection on `127.0.0.1:8444`. The other verifies its certificate using [demo.Dial](examples/internal/demo/client.go). No relay or automatic discovery is involved. Both sides can read and write concurrently. A line is limited to 4,096 bytes. An empty frame ends the chat. A pending read times out after five minutes. To use two machines on a private test network, see the [LAN instructions](docs/index.html#chat). The listener cannot identify the connecting peer.
+
+**Calculator.** The client sends a space-separated expression to `127.0.0.1:8445`. The server handles one request per connection, sequentially. It checks the operator and operands and returns `OK` or `ERR`. Use a decimal point, quote the wildcard and use `--` before a negative first number. Floating-point rounding applies.
+
+```sh
+./calculator 8 + 4       # OK 12
+./calculator -- -3 - 5   # OK -8
+./calculator 6 '*' 7     # OK 42
+./calculator 7 / 2       # OK 3.5
+./calculator 1 / 0       # ERR division by zero
+```
+
+### Use the package
+
+After publication, run `go get github.com/hackpatato/EaysTcpLib` in your own Go module. Import `"github.com/hackpatato/EaysTcpLib"` and use the package name `eaystcp`. This function assumes a trusted server certificate and a server using message mode.
+
+```go
+func exchange(ctx context.Context, addr string, body []byte) ([]byte, error) {
+    client := eaystcp.Client{}
+    m, err := client.DialMessages(ctx, addr, eaystcp.MessageConfig{})
+    if err != nil {
+        return nil, err
+    }
+    defer m.Close()
+    if err := m.Send(body); err != nil {
+        return nil, err
+    }
+    return m.Receive()
+}
+```
+
+| Call | Purpose |
+| --- | --- |
+| `eaystcp.Listen`, `Server.Listen` | Load the PEM certificate and key. Use Server to override resource limits. |
+| `Listener.Addr`, `Listener.Accept` | Find the bound address and accept a TLS stream as a `net.Conn`. Set read and write deadlines after connecting. |
+| `eaystcp.DialContext`, `Client.DialContext` | Verify the server chain and target name. A non-nil Client.Roots replaces system trust. |
+| `Listener.AcceptMessages`, `Client.DialMessages` | Select message framing on both ends. There is no automatic mode switching. |
+| `MessageConn.Send`, `Receive`, `Ping`, `Close` | Send a frame, receive a complete payload, check liveness or release the stream. |
+| `Listener.Stats`, `eaystcp.OpenSSLVersion` | Read resource and failure counters and the loaded OpenSSL version. |
+| `Listener.Close`, `Listener.Shutdown` | Stop accepting while preserving delivered streams, or wait for them and force closure when the context expires. |
+
+Both endpoints require TLS 1.3, `SecP384r1MLKEM1024` and `TLS_AES_256_GCM_SHA384`. Go TLS runs on the client. The server uses OpenSSL via cgo to restrict the TLS 1.3 cipher suite. The hybrid group does not determine the certificate signature algorithm.
+
+Defaults are 256 connections including pending sessions, 16 handshakes and 10 seconds for server handshake and delivery. MessageConfig defaults to 1 MiB per frame (maximum 16 MiB) and 30 seconds per frame. The listener shares a 64 MiB body budget. Data frames use a type byte and a four-byte big-endian body length. Empty messages are valid.
+
+Enable `EnablePing` on both ends to use `Ping(ctx)`. Schedule it in your application at most once per second with one outstanding request. Keep calling `Receive` so queued data cannot block PONG. Match errors with `errors.Is`. Pre-send `ErrMessage` or `ErrCapacity` allows a smaller or later retry. Reconnect after invalid incoming frames. See [all methods and errors](docs/index.html#api).
+
+### Development
+
+Run these checks from the repository root. The loopback tests use temporary identities. Benchmark results describe this machine. Go allocation counters exclude OpenSSL.
+
+```sh
+go build -buildvcs=false ./...
+go vet -buildvcs=false ./...
+EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 ./...
+EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -race -count=1 -timeout 120s ./...
+EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' -bench '^BenchmarkTCP' -benchmem -count=3 .
+```
+
+[Contributing](AGENTS.md) · [Test results](REPORT.md) · [Open work](quests.md) · [Handoff](HANDOFF.md)
+
+## Türkçe
+
 Go için sunucu kimliğini doğrulayan şifreli TCP akışı. İlk prototip yalnızca TLS 1.3, `SecP384r1MLKEM1024` ve `TLS_AES_256_GCM_SHA384` profilini kabul eder. [Yerel TCP testleri](REPORT.md#yerel-tcp-doğrulaması) geçti. Bağımsız güvenlik incelemesi henüz tamamlanmadı. Üretimde kullanmayın.
 
-[Türkçe kullanım kılavuzu](docs/index.html) · [Geliştirme ve devir notları](HANDOFF.md) · [Görevler](quests.md) · [Test raporu](REPORT.md)
+EaysTcp geliştirilirken kod yazımı, testler ve dokümantasyon için yapay zekâ desteği alındı.
 
-Kılavuzu yerelde okumak için `docs/index.html` dosyasını tarayıcıda açın. [Kılavuzun güncellenmesi ve GitHub Pages yayını](HANDOFF.md#kullanım-kılavuzu-ve-github-pages) için devir notlarına bakın.
+[Türkçe kullanım kılavuzu](docs/tr.html) · [Geliştirme ve devir notları](HANDOFF.md) · [Görevler](quests.md) · [Test raporu](REPORT.md)
+
+Ctrl+K veya ⌘K ile kılavuzda arama yapabilir, ok tuşları ve Enter ile sonuç seçebilirsiniz. Kılavuzu yerelde okumak için `docs/tr.html` dosyasını tarayıcıda açın. [Kılavuzun güncellenmesi ve GitHub Pages yayını](HANDOFF.md#kullanım-kılavuzu-ve-github-pages) için devir notlarına bakın.
 
 ## Yerel deneme
 
@@ -19,8 +124,7 @@ demo=$(mktemp -d)
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \
   -subj /CN=localhost -addext 'subjectAltName=IP:127.0.0.1' -days 1 \
   -keyout "$demo/key.pem" -out "$demo/cert.pem"
-go build -buildvcs=false -o "$demo/server" ./examples/server
-go build -buildvcs=false -o "$demo/client" ./examples/client
+go build -buildvcs=false -o "$demo/" ./examples/...
 echo "$demo"
 cd "$demo"
 ./server
@@ -28,9 +132,34 @@ cd "$demo"
 
 İkinci terminalde yazdırılan dizine geçin ve `./client` çalıştırın. Beklenen çıktı `Merhaba EaysTcp!`. Sunucuyu Ctrl+C ile durdurun. İstemciye yalnızca açık sertifikayı dağıtın.
 
+### İki terminalde dört uygulama
+
+İlk terminalde yazdırılan dizine ikinci terminalden de `cd` ile geç. Ham sunucuyu durdurduktan sonra iki terminalde de bu dizinde kal. Her satırda önce soldaki komutu çalıştır.
+
+| Örnek | Terminal 1 | Terminal 2 | Beklenen davranış |
+| --- | --- | --- | --- |
+| [Ham akış](examples/server/main.go) | `./server` | `./client` | `Merhaba EaysTcp!` döner. Sonraki örnekten önce sunucuyu Ctrl+C ile durdur. |
+| [Mesaj ve ping](examples/messages/main.go) | `./messages -server` | `./messages` | İstemci PONG ve mesaj yanıtını alır, iki uç da kapanır. |
+| [Doğrudan sohbet](examples/chat/main.go) | `./chat -listen` | `./chat` | İki tarafta da yazıp Enter ile gönder. Çıkmak için `/quit` yaz. |
+| [Hesap makinesi](examples/calculator/main.go) | `./calculator -server` | `./calculator 6 '*' 7` | Sunucu `OK 42` döndürür. Denemeler bitince Ctrl+C ile durdur. |
+
+**P2P sohbet.** Bir eş `127.0.0.1:8444` adresinde tek bağlantı kabul eder. Diğeri [demo.Dial](examples/internal/demo/client.go) ile sertifikasını doğrular. Aracı sunucu veya otomatik eş keşfi yoktur. İki uç aynı anda okuyup yazabilir. Mesaj başına sınır 4.096 bayt, bekleyen okumanın süresi beş dakikadır. Boş çerçeve sohbeti sonlandırır. Dinleyen eş bağlanan kişinin kimliğini doğrulamaz. [İki bilgisayarda deneme](docs/tr.html#chat) için hedef IP’yi sertifikaya ekle.
+
+**Hesap makinesi.** İstemci `127.0.0.1:8445` adresine iki sayı ve işlemi boşlukla ayırarak gönderir. Sunucu her bağlantıda bir istek işler, değerleri doğrular ve hesabı yapar. Ondalık ayıracı noktadır. Bash’in dosya adlarını yerleştirmemesi için çarpma işaretini tırnak içine al. İlk sayı negatifse önüne `--` koy. Kayan noktalı hesaplarda yuvarlama olabilir.
+
+```sh
+./calculator 8 + 4       # OK 12
+./calculator -- -3 - 5   # OK -8
+./calculator 6 '*' 7     # OK 42
+./calculator 7 / 2       # OK 3.5
+./calculator 1 / 0       # ERR division by zero
+```
+
 ## API
 
-Modül yolu şimdilik `eaystcp`. [Sunucu](examples/server/main.go) ve [istemci](examples/client/main.go) örnekleri doğrudan bu modülü kullanır.
+Yayınlandıktan sonra kendi Go modülünde `go get github.com/hackpatato/EaysTcpLib` çalıştır. [Tüm işlevler ve hata durumları](docs/tr.html#api) kılavuzda açıklanıyor.
+
+Modül yolu `github.com/hackpatato/EaysTcpLib`, paket adı `eaystcp`. [Sunucu](examples/server/main.go) ve [istemci](examples/client/main.go) örnekleri doğrudan bu modülü kullanır.
 
 - `eaystcp.Listen(address, certFile, keyFile)` PEM zincirini ve özel anahtarı yükler. `Accept()` el sıkışması tamamlanmış bir `net.Conn` döndürür. Her bağlantıyı kullanımdan sonra kapatın.
 - `eaystcp.DialContext(ctx, address)` sistem kökleriyle hedef adını doğrular. `eaystcp.Client{Roots: pool}` yalnızca belirtilen köklere güvenir. Sistem köklerini korumak için havuzu `x509.SystemCertPool()` ile başlatın.
@@ -123,6 +252,21 @@ EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' -bench '^BenchmarkTCP' -
 - `BenchmarkTCPTransfer` açık bir TLS bağlantısında istemciden sunucuya 32 KiB bloklar yazar. `MB/s` yazma döngüsünün hızıdır. Ölçüm bittikten sonra sunucunun tüm baytları aldığını kontrol eder.
 
 Her iki ölçüm de aynı makinede çalışır. `B/op` yalnızca Go tarafındaki tahsisleri kapsar. Linux CI üç farklı test sürecinde üçer tekrar çalıştırır. İlk turdaki değişkenliği incelemek için yukarıdaki komutu üç kez çalıştırıp her sürecin ilk sonucunu kendi sonraki iki sonucuyla karşılaştırın.
+
+### Bağlantı süresini aşamalara ayırma
+
+```sh
+EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' -bench '^BenchmarkConnectionPhases$' -benchtime=250x -count=5 .
+```
+
+Her turda 250 yerel bağlantı açılır. İşlem başına ortalama süreler nanosaniye cinsindendir.
+
+- `dial-ns/op` TCP bağlantısının kurulmasını ölçer.
+- `tls-ns/op` istemcinin TLS el sıkışmasını ve sunucuyu doğrulamasını kapsar. Sunucunun yanıtı beklenirken geçen süre de dahildir.
+- `accept-ns/op` istemci hazır olduktan sonra sunucudaki `Accept` çağrısının süresidir.
+- `close-ns/op` iki ucun kapatılmasını ölçer.
+
+Sunucu eşzamanlı çalışır. Bu değerler istemciden gözlenen ardışık sürelerdir. Ölçüm ek saat okumaları içerdiğinden toplam bağlantı hızı için `BenchmarkTCPConnectClose` kullanın.
 
 ## Linux üzerinde uzun süreli TCP testi
 

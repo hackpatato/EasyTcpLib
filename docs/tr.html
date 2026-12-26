@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Doğrudan sohbet ve TCP hesap makinesi ile Go’da TLS akışlarını ve mesajlaşmayı öğren.">
+<title>EaysTcp · Go geliştirici kılavuzu</title>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="tr" href="tr.html">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="./guide.css">
+<script defer src="./guide.js"></script>
+</head>
+<body id="ust">
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header>
+<div class="wrap bar">
+<a class="brand" href="#ust"><img src="mark.svg" width="34" height="34" alt="">EaysTcp</a>
+<div class="links">
+<a href="#kurulum">Kılavuz</a>
+<a href="#chat">Örnekler</a>
+<a href="#api">API</a>
+</div>
+<button id="search" type="button" hidden aria-label="Kılavuzda ara">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<span>Kılavuzda ara</span><kbd>Ctrl K</kbd>
+</button>
+<div class="languages"><a lang="en" href="index.html" >EN</a><a lang="tr" href="tr.html" aria-current="page">TR</a></div>
+</div>
+</header>
+<dialog id="finder" aria-label="Kılavuzda ara">
+<form method="dialog"><input type="search" autofocus autocomplete="off" placeholder="Konu, işlev veya hata ara…"
+aria-label="Ara"><button value="cancel">Esc</button></form>
+<div id="results" aria-live="polite"></div>
+</dialog>
+<main id="icerik">
+<div class="cover">
+<div class="wrap hero">
+<div class="intro">
+<div class="eyebrow"><i></i>Go ağ kütüphanesi</div>
+<h1>EaysTcp</h1>
+<p>Go ile şifreli TCP bağlantıları kur. TLS 1.3 üzerinden veri aktar, mesaj gönder ve bağlantıyı kontrol et.</p>
+<div class="actions">
+<a class="start" href="#kurulum">Hemen başla <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+<a class="repo" href="https://github.com/hackpatato/EaysTcpLib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>GitHub</a>
+</div>
+<div class="tags"><span>Go 1.27</span><span>OpenSSL</span><span>Prototip</span></div>
+</div>
+<img class="art" src="stack.svg" alt="" width="680" height="460">
+</div>
+</div>
+<div class="wrap layout">
+
+<div class="sidebar">
+<nav aria-label="İçindekiler">
+<strong>Başlangıç</strong>
+<a href="#kurulum"><span>01</span>Kurulum</a>
+<a href="#deneme"><span>02</span>İlk bağlantı</a>
+<strong>Uygulamalar</strong>
+<a href="#akis"><span>03</span>Ham akış</a>
+<a href="#mesaj"><span>04</span>Mesaj ve ping</a>
+<a href="#chat"><span>05</span>P2P sohbet</a>
+<a href="#calculator"><span>06</span>TCP hesap makinesi</a>
+<strong>Başvuru</strong>
+<a href="#api"><span>07</span>API rehberi</a>
+<a href="#sinirlar"><span>08</span>Sınırlar ve sayaçlar</a>
+<a href="#test"><span>09</span>Doğrulama</a>
+<a href="#sorunlar"><span>10</span>Sorun giderme</a>
+</nav>
+</div>
+<details class="mobile-menu"><summary>İçindekiler</summary>
+<nav aria-label="İçindekiler">
+<strong>Başlangıç</strong>
+<a href="#kurulum"><span>01</span>Kurulum</a>
+<a href="#deneme"><span>02</span>İlk bağlantı</a>
+<strong>Uygulamalar</strong>
+<a href="#akis"><span>03</span>Ham akış</a>
+<a href="#mesaj"><span>04</span>Mesaj ve ping</a>
+<a href="#chat"><span>05</span>P2P sohbet</a>
+<a href="#calculator"><span>06</span>TCP hesap makinesi</a>
+<strong>Başvuru</strong>
+<a href="#api"><span>07</span>API rehberi</a>
+<a href="#sinirlar"><span>08</span>Sınırlar ve sayaçlar</a>
+<a href="#test"><span>09</span>Doğrulama</a>
+<a href="#sorunlar"><span>10</span>Sorun giderme</a>
+</nav>
+</details>
+<article>
+<section id="kurulum">
+<h2>Hızlı başlangıç</h2>
+<p>Linux üzerinde Bash ile depoyu indir. Yerel kopyan varsa go.mod dosyasının bulunduğu dizinden başla.</p>
+<div class="label">Bash</div><pre><code>git clone https://github.com/hackpatato/EaysTcpLib.git
+cd EaysTcpLib</code></pre>
+<aside><b>Prototip</b> · Yalnızca yerel test verileri kullan. Bağımsız güvenlik incelemesi bekleniyor. Üretimde kullanma.</aside>
+<h3>Gereksinimleri kontrol et</h3>
+<pre><code>go version
+go env CGO_ENABLED
+cc --version
+pkg-config --modversion openssl
+openssl list -tls-groups | grep SecP384r1MLKEM1024</code></pre>
+<p>İki uçta da Go 1.27, etkin cgo (1), C derleyicisi, pkg-config ve yukarıdaki grubu destekleyen OpenSSL geliştirme dosyaları gerekir. Go 1.27.5 ve OpenSSL 4.1.1 ile denendi.</p>
+<p>Yayınlandıktan sonra başka bir Go modülüne eklemek için <code>go get github.com/hackpatato/EaysTcpLib</code>. Paket adı <code>eaystcp</code>.</p>
+<pre><code>import "github.com/hackpatato/EaysTcpLib"</code></pre>
+</section>
+<section id="deneme">
+<h2>İlk bağlantını kur</h2>
+<p>Yerel bağlantı için bir günlük kimlik oluştur ve beş programı depo dışında derle. Bir komut hata verirse devam etme.</p>
+<div class="label">Terminal 1 · Bash</div>
+<pre><code>demo=$(mktemp -d) &amp;&amp;
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \
+  -subj /CN=localhost -addext 'subjectAltName=IP:127.0.0.1' -days 1 \
+  -keyout "$demo/key.pem" -out "$demo/cert.pem" &amp;&amp;
+go build -buildvcs=false -o "$demo/" ./examples/... &amp;&amp;
+printf 'cd "%s"\n' "$demo" &amp;&amp;
+cd "$demo" &amp;&amp; ./server</code></pre>
+<p>Sunucu 127.0.0.1:8443 adresinde sessizce bekler. Yazdırılan cd komutunu ikinci terminalde çalıştır ve istemciyi başlat.</p>
+<div class="label">Terminal 2</div><pre><code>./client</code></pre>
+<p class="success">Beklenen çıktı &nbsp; <samp>Merhaba EaysTcp!</samp></p>
+<p>Sunucuyu Ctrl&#43;C ile durdur. Tüm örnekler için iki terminali de bu geçici dizinde bırak. key.pem yalnızca dinleyen uçta gerekir. Asla yayımlama. Sadece cert.pem dosyasını güvenilir bir kanaldan paylaş.</p>
+</section>
+<section id="akis">
+<h2>Bayt akışını geri gönder</h2>
+<p>Sunucu Listen ile dinler ve Accept ile TLS görüşmesi tamamlanan bağlantıyı alır. Her echo görevi io.Copy ile baytları geri yollar. TCP bir yazmayı birkaç okumaya bölebilir. İstemci bildiği uzunluğu io.ReadFull ile tamamlar. SetDeadline okuma ve yazmayı birlikte sınırlar. SetReadDeadline ve SetWriteDeadline ile süreleri ayrı ayarlayabilirsin.</p>
+<details><summary>Sunucu · examples/server/main.go</summary><pre><code><span class="kw">package</span> main
+
+<span class="kw">import</span> (
+	<span class="str">&#34;io&#34;</span>
+	<span class="str">&#34;log&#34;</span>
+	<span class="str">&#34;net&#34;</span>
+	<span class="str">&#34;time&#34;</span>
+
+	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+)
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+	l, err := eaystcp.<span class="fn">Listen</span>(<span class="str">&#34;127.0.0.1:8443&#34;</span>, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
+	<span class="kw">if</span> err != nil {
+		log.<span class="fn">Fatal</span>(err)
+	}
+	<span class="kw">defer</span> l.<span class="fn">Close</span>()
+	<span class="kw">for</span> {
+		conn, err := l.<span class="fn">Accept</span>()
+		<span class="kw">if</span> err != nil {
+			log.<span class="fn">Print</span>(err)
+			<span class="kw">return</span>
+		}
+		<span class="kw">go</span> <span class="fn">echo</span>(conn)
+	}
+}
+
+<span class="kw">func</span> <span class="fn">echo</span>(conn net.Conn) {
+	<span class="kw">defer</span> conn.<span class="fn">Close</span>()
+	<span class="kw">if</span> err := conn.<span class="fn">SetDeadline</span>(time.<span class="fn">Now</span>().<span class="fn">Add</span>(<span class="num">30</span> * time.Second)); err != nil {
+		<span class="kw">return</span>
+	}
+	<span class="comment">// A peer disconnect ends only its own echo session.</span>
+	_, _ = io.<span class="fn">Copy</span>(conn, conn)
+}
+</code></pre></details>
+<details><summary>İstemci · examples/client/main.go</summary><pre><code><span class="kw">package</span> main
+
+<span class="kw">import</span> (
+	<span class="str">&#34;context&#34;</span>
+	<span class="str">&#34;crypto/x509&#34;</span>
+	<span class="str">&#34;fmt&#34;</span>
+	<span class="str">&#34;io&#34;</span>
+	<span class="str">&#34;log&#34;</span>
+	<span class="str">&#34;os&#34;</span>
+	<span class="str">&#34;time&#34;</span>
+
+	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+)
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+	cert, err := os.<span class="fn">ReadFile</span>(<span class="str">&#34;cert.pem&#34;</span>)
+	<span class="kw">if</span> err != nil {
+		log.<span class="fn">Fatal</span>(err)
+	}
+	roots := x509.<span class="fn">NewCertPool</span>()
+	<span class="kw">if</span> !roots.<span class="fn">AppendCertsFromPEM</span>(cert) {
+		log.<span class="fn">Fatal</span>(<span class="str">&#34;invalid certificate&#34;</span>)
+	}
+	client := eaystcp.Client{Roots: roots}
+	ctx, cancel := context.<span class="fn">WithTimeout</span>(context.<span class="fn">Background</span>(), <span class="num">5</span>*time.Second)
+	<span class="kw">defer</span> <span class="fn">cancel</span>()
+	conn, err := client.<span class="fn">DialContext</span>(ctx, <span class="str">&#34;127.0.0.1:8443&#34;</span>)
+	<span class="kw">if</span> err != nil {
+		log.<span class="fn">Fatal</span>(err)
+	}
+	<span class="kw">defer</span> conn.<span class="fn">Close</span>()
+	<span class="kw">if</span> err := conn.<span class="fn">SetDeadline</span>(time.<span class="fn">Now</span>().<span class="fn">Add</span>(<span class="num">5</span> * time.Second)); err != nil {
+		log.<span class="fn">Print</span>(err)
+		<span class="kw">return</span>
+	}
+	msg := []<span class="fn">byte</span>(<span class="str">&#34;Merhaba EaysTcp!&#34;</span>)
+	<span class="kw">if</span> _, err := conn.<span class="fn">Write</span>(msg); err != nil {
+		log.<span class="fn">Print</span>(err)
+		<span class="kw">return</span>
+	}
+	reply := <span class="fn">make</span>([]byte, <span class="fn">len</span>(msg))
+	<span class="kw">if</span> _, err := io.<span class="fn">ReadFull</span>(conn, reply); err != nil {
+		log.<span class="fn">Print</span>(err)
+		<span class="kw">return</span>
+	}
+	fmt.<span class="fn">Println</span>(<span class="fn">string</span>(reply))
+}
+</code></pre></details>
+<h3>Kimin kimliği doğrulanır?</h3>
+<p>İstemci sunucunun sertifika zincirini, süresini ve hedef adını doğrular. Özel Client.Roots havuzu sistem köklerinin yerini alır. Sistem köklerini korumak için x509.SystemCertPool() ile başla, hatayı ve AppendCertsFromPEM sonucunu kontrol et.</p>
+<p>TLS 1.3 · <code>SecP384r1MLKEM1024</code> · <code>TLS_AES_256_GCM_SHA384</code>. İki uç da bu profili zorunlu tutar. Kullanıcı kimliğini ve yetkilerini uygulama doğrulamalı. TLS bağlantısını sonlandıran bir aracı sunucu mesajları okuyabilir.</p>
+</section>
+<section id="mesaj">
+<h2>Mesaj gönder ve ping ile yokla</h2>
+<p>İki uçta da mesaj modunu seç. İlk terminalden hemen sonra ikinciyi başlat. Tek alışverişten sonra iki program da kapanır.</p>
+<div class="label">Terminal 1</div><pre><code>./messages -server</code></pre>
+<div class="label">Terminal 2</div><pre><code>./messages</code></pre>
+<p>Ping karşı uçtan yanıt geldiğini denetler. Send mesajı yollar ve Receive geri gelen mesajı alır · <samp>Merhaba EaysTcp!</samp></p>
+<details><summary>examples/messages/main.go</summary><pre><code><span class="comment">// Run once with -server and once without, from the demo directory.</span>
+<span class="kw">package</span> main
+
+<span class="kw">import</span> (
+	<span class="str">&#34;context&#34;</span>
+	<span class="str">&#34;crypto/x509&#34;</span>
+	<span class="str">&#34;flag&#34;</span>
+	<span class="str">&#34;fmt&#34;</span>
+	<span class="str">&#34;log&#34;</span>
+	<span class="str">&#34;os&#34;</span>
+	<span class="str">&#34;time&#34;</span>
+
+	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+)
+
+<span class="kw">const</span> address = <span class="str">&#34;127.0.0.1:8443&#34;</span>
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+	server := flag.<span class="fn">Bool</span>(<span class="str">&#34;server&#34;</span>, false, <span class="str">&#34;echo one message&#34;</span>)
+	flag.<span class="fn">Parse</span>()
+	cfg := eaystcp.MessageConfig{
+		EnablePing: true,
+		MaxBytes:   <span class="num">4096</span>,
+		Timeout:    <span class="num">10</span> * time.Second,
+	}
+	<span class="kw">var</span> err error
+	<span class="kw">if</span> *server {
+		err = <span class="fn">serve</span>(cfg)
+	} <span class="kw">else</span> {
+		err = <span class="fn">call</span>(cfg)
+	}
+	<span class="kw">if</span> err != nil {
+		log.<span class="fn">Fatal</span>(err)
+	}
+}
+
+<span class="kw">func</span> <span class="fn">serve</span>(cfg eaystcp.MessageConfig) error {
+	l, err := eaystcp.<span class="fn">Listen</span>(address, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> err
+	}
+	<span class="kw">defer</span> l.<span class="fn">Close</span>()
+	c, err := l.<span class="fn">AcceptMessages</span>(cfg)
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> err
+	}
+	<span class="kw">defer</span> c.<span class="fn">Close</span>()
+	msg, err := c.<span class="fn">Receive</span>()
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> err
+	}
+	<span class="kw">return</span> c.<span class="fn">Send</span>(msg)
+}
+
+<span class="kw">func</span> <span class="fn">call</span>(cfg eaystcp.MessageConfig) error {
+	pem, err := os.<span class="fn">ReadFile</span>(<span class="str">&#34;cert.pem&#34;</span>)
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> err
+	}
+	roots := x509.<span class="fn">NewCertPool</span>()
+	<span class="kw">if</span> !roots.<span class="fn">AppendCertsFromPEM</span>(pem) {
+		<span class="kw">return</span> fmt.<span class="fn">Errorf</span>(<span class="str">&#34;invalid certificate&#34;</span>)
+	}
+	client := eaystcp.Client{Roots: roots}
+	ctx, cancel := context.<span class="fn">WithTimeout</span>(context.<span class="fn">Background</span>(), <span class="num">5</span>*time.Second)
+	<span class="kw">defer</span> <span class="fn">cancel</span>()
+	c, err := client.<span class="fn">DialMessages</span>(ctx, address, cfg)
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> err
+	}
+	<span class="kw">defer</span> c.<span class="fn">Close</span>()
+	<span class="kw">if</span> err := c.<span class="fn">Ping</span>(ctx); err != nil {
+		<span class="kw">return</span> err
+	}
+	<span class="kw">if</span> err := c.<span class="fn">Send</span>([]<span class="fn">byte</span>(<span class="str">&#34;Merhaba EaysTcp!&#34;</span>)); err != nil {
+		<span class="kw">return</span> err
+	}
+	reply, err := c.<span class="fn">Receive</span>()
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> err
+	}
+	fmt.<span class="fn">Println</span>(<span class="fn">string</span>(reply))
+	<span class="kw">return</span> nil
+}
+</code></pre></details>
+<p>Veri çerçevesi tür baytı (0x01), dört baytlık büyük bayt önce yazılan gövde uzunluğu ve gövdeden oluşur. Boş mesaj geçerlidir. Ham akış başlık eklemez ve mod seçimi yapmaz.</p>
+<p>EnablePing varsayılan olarak kapalıdır. İki uçta açıldığında kurulum çerçevesi (0x04) gönderilir. PING (0x02) ve PONG (0x03) gövde taşımaz. Ping zamanlamasını uygulama yapar. Receive ile mesajları tüketmeye devam et. Teslim bekleyen bir mesaj PONG yanıtını geciktirebilir.</p>
+</section>
+<section id="chat">
+<h2>TCP ile doğrudan sohbet et</h2>
+<p>Bir eş 127.0.0.1:8444 adresini dinler, diğeri bağlanır. Bağlantı kurulduğunda iki taraf da ilk mesajı yazabilir. Merkezi sunucu veya otomatik eş bulma yoktur.</p>
+<div class="label">Terminal 1 · Dinle</div><pre><code>./chat -listen</code></pre>
+<div class="label">Terminal 2 · Bağlan</div><pre><code>./chat</code></pre>
+<p>Bağlandı yazısını görünce bir terminale bir satır yaz ve Enter tuşuna bas. Diğer terminalden yanıtla. İki programı da bitirmek için /quit yaz.</p>
+<div class="conversation"><span>1 → 2 &nbsp; Orada mısın?</span><span>2 → 1 &nbsp; Evet, mesajını aldım!</span></div>
+<p>connect ilk eş bağlanınca dinleyiciyi kapatır. sendLines klavyeyi okurken receiveLines kontrol karakterlerini görünür kılmak için mesajları tırnak içinde yazdırır. Boş satırlar atlanır. /quit veya giriş sonu, bu örnekte çıkış işareti olan boş mesajı gönderir. Her yönde mesaj sınırı 4.096 bayttır. Karşı tarafı bekleme dahil çerçeve süresi beş dakikadır.</p>
+<details><summary>Güvenilir test ağında iki bilgisayar</summary>
+<p>Aşağıda 192.168.1.20 yerine dinleyen eşin yerel IP adresini kullan. Yeni kimlik üretirken subjectAltName alanında 127.0.0.1 yerine bu IP’yi yaz. Özel anahtar dinleyicide kalsın. Bağlanan eşe yalnızca doğrulanmış açık sertifikayı ve programı ver. 8444 portuna erişimi o eşle sınırla. Dinleyici ilk bağlananın kimliğini doğrulamaz.</p>
+<pre><code>./chat -listen -addr 192.168.1.20:8444
+# Diğer bilgisayar
+./chat -addr 192.168.1.20:8444</code></pre></details>
+<details><summary>examples/chat/main.go</summary><pre><code><span class="comment">// Direct, two-peer terminal chat. Only the listening peer needs key.pem.</span>
+<span class="kw">package</span> main
+
+<span class="kw">import</span> (
+	<span class="str">&#34;bufio&#34;</span>
+	<span class="str">&#34;flag&#34;</span>
+	<span class="str">&#34;fmt&#34;</span>
+	<span class="str">&#34;io&#34;</span>
+	<span class="str">&#34;log&#34;</span>
+	<span class="str">&#34;os&#34;</span>
+	<span class="str">&#34;time&#34;</span>
+
+	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EaysTcpLib/examples/internal/demo&#34;</span>
+)
+
+<span class="kw">const</span> maxLine = <span class="num">4096</span>
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+	listen := flag.<span class="fn">Bool</span>(<span class="str">&#34;listen&#34;</span>, false, <span class="str">&#34;accept one peer instead of dialing&#34;</span>)
+	addr := flag.<span class="fn">String</span>(<span class="str">&#34;addr&#34;</span>, <span class="str">&#34;127.0.0.1:8444&#34;</span>, <span class="str">&#34;address to listen on or dial&#34;</span>)
+	flag.<span class="fn">Parse</span>()
+	c, err := <span class="fn">connect</span>(*addr, *listen)
+	<span class="kw">if</span> err != nil {
+		log.<span class="fn">Fatal</span>(err)
+	}
+	fmt.<span class="fn">Println</span>(<span class="str">&#34;Connected / Bağlandı · /quit&#34;</span>)
+	<span class="comment">// Either direction can finish first, even while stdin is blocked.</span>
+	done := <span class="fn">make</span>(<span class="kw">chan</span> error, <span class="num">2</span>)
+	<span class="kw">go</span> <span class="kw">func</span>() { done &lt;- <span class="fn">sendLines</span>(os.Stdin, c.Send) }()
+	<span class="kw">go</span> <span class="kw">func</span>() { done &lt;- <span class="fn">receiveLines</span>(os.Stdout, c.Receive) }()
+	err = &lt;-done
+	c.<span class="fn">Close</span>()
+	<span class="kw">if</span> err != nil {
+		log.<span class="fn">Fatal</span>(err)
+	}
+}
+
+<span class="kw">func</span> <span class="fn">connect</span>(address string, listen bool) (*eaystcp.MessageConn, error) {
+	cfg := eaystcp.MessageConfig{MaxBytes: maxLine, Timeout: <span class="num">5</span> * time.Minute}
+	<span class="kw">if</span> !listen {
+		<span class="kw">return</span> demo.<span class="fn">Dial</span>(address, cfg)
+	}
+	l, err := eaystcp.<span class="fn">Listen</span>(address, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> nil, err
+	}
+	<span class="kw">defer</span> l.<span class="fn">Close</span>() <span class="comment">// The accepted connection stays open.</span>
+	fmt.<span class="fn">Println</span>(<span class="str">&#34;Listening / Dinleniyor&#34;</span>, l.<span class="fn">Addr</span>())
+	<span class="kw">return</span> l.<span class="fn">AcceptMessages</span>(cfg)
+}
+
+<span class="kw">func</span> <span class="fn">sendLines</span>(r io.Reader, send <span class="kw">func</span>([]byte) error) error {
+	scanner := bufio.<span class="fn">NewScanner</span>(r)
+	<span class="kw">for</span> scanner.<span class="fn">Scan</span>() {
+		line := scanner.<span class="fn">Text</span>()
+		<span class="kw">switch</span> {
+		<span class="kw">case</span> line == <span class="str">&#34;/quit&#34;</span>:
+			<span class="kw">return</span> <span class="fn">send</span>(nil)
+		<span class="kw">case</span> line == <span class="str">&#34;&#34;</span>:
+			<span class="kw">continue</span>
+		<span class="kw">case</span> <span class="fn">len</span>(line) &gt; maxLine:
+			fmt.<span class="fn">Fprintln</span>(os.Stderr, <span class="str">&#34;Line too long / Satır çok uzun&#34;</span>)
+			<span class="kw">continue</span>
+		}
+		<span class="kw">if</span> err := <span class="fn">send</span>([]<span class="fn">byte</span>(line)); err != nil {
+			<span class="kw">return</span> err
+		}
+	}
+	<span class="kw">if</span> err := scanner.<span class="fn">Err</span>(); err != nil {
+		<span class="kw">return</span> err
+	}
+	<span class="kw">return</span> <span class="fn">send</span>(nil) <span class="comment">// An empty data message signals the end of this chat.</span>
+}
+
+<span class="kw">func</span> <span class="fn">receiveLines</span>(w io.Writer, receive <span class="kw">func</span>() ([]byte, error)) error {
+	<span class="kw">for</span> {
+		msg, err := <span class="fn">receive</span>()
+		<span class="kw">if</span> err != nil {
+			<span class="kw">return</span> err
+		}
+		<span class="kw">if</span> <span class="fn">len</span>(msg) == <span class="num">0</span> {
+			<span class="kw">return</span> nil
+		}
+		<span class="comment">// Quote control characters before displaying remote input.</span>
+		<span class="kw">if</span> _, err := fmt.<span class="fn">Fprintf</span>(w, <span class="str">&#34;← %q\n&#34;</span>, msg); err != nil {
+			<span class="kw">return</span> err
+		}
+	}
+}
+</code></pre></details>
+<details id="demo"><summary>Ortak sertifika yardımcısı · examples/internal/demo/client.go</summary><pre><code><span class="comment">// Package demo shares the local certificate setup for the two tutorials.</span>
+<span class="kw">package</span> demo
+
+<span class="kw">import</span> (
+	<span class="str">&#34;context&#34;</span>
+	<span class="str">&#34;crypto/x509&#34;</span>
+	<span class="str">&#34;errors&#34;</span>
+	<span class="str">&#34;os&#34;</span>
+	<span class="str">&#34;time&#34;</span>
+
+	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+)
+
+<span class="comment">// Dial trusts only the public certificate copied from the listening peer.</span>
+<span class="kw">func</span> <span class="fn">Dial</span>(address string, cfg eaystcp.MessageConfig) (*eaystcp.MessageConn, error) {
+	pem, err := os.<span class="fn">ReadFile</span>(<span class="str">&#34;cert.pem&#34;</span>)
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> nil, err
+	}
+	roots := x509.<span class="fn">NewCertPool</span>()
+	<span class="kw">if</span> !roots.<span class="fn">AppendCertsFromPEM</span>(pem) {
+		<span class="kw">return</span> nil, errors.<span class="fn">New</span>(<span class="str">&#34;invalid cert.pem&#34;</span>)
+	}
+	ctx, cancel := context.<span class="fn">WithTimeout</span>(context.<span class="fn">Background</span>(), <span class="num">5</span>*time.Second)
+	<span class="kw">defer</span> <span class="fn">cancel</span>()
+	<span class="kw">return</span> (eaystcp.Client{Roots: roots}).<span class="fn">DialMessages</span>(ctx, address, cfg)
+}
+</code></pre></details>
+</section>
+<section id="calculator">
+<h2>Hesabı sunucuda yap</h2>
+<p>Sunucuyu bir kez başlat. Her istemci komutunu ayrı çalıştır. İstemci iki sayı ve işlem işaretini tek metin çerçevesiyle 127.0.0.1:8445 adresine gönderir. Hesabı yalnızca sunucu yapar.</p>
+<div class="label">Terminal 1</div><pre><code>./calculator -server</code></pre>
+<div class="label">Terminal 2 · Bash</div>
+<pre><code>./calculator 8 + 4       # OK 12
+./calculator -- -3 - 5   # OK -8
+./calculator 6 '*' 7     # OK 42
+./calculator 7 / 2       # OK 3.5
+./calculator 1 / 0       # ERR division by zero</code></pre>
+<p>Bash dosya adlarını yerleştirmesin diye &#39;*&#39; işaretini tırnak içine al. İlk sayı negatifse önüne -- koy. Ondalık ayıracı olarak nokta kullan. Portu değiştirmek için iki uçta da -addr kullan. Sunucuyu Ctrl&#43;C ile durdur.</p>
+<p>request ifadeyi gönderir ve yanıtı okur. serve istemcileri sırayla kabul eder. handle tek çerçeve alır, calculate çağırır ve OK veya ERR yollar. finite sonsuz değerleri ve NaN değerini reddeder. Sunucu söz dizimini, işlem işaretini, sıfıra bölmeyi ve taşmayı denetler. Çerçeve sınırı 128 bayt ve 10 saniyedir. float64 bazı ondalık sayıları yuvarlar. Örneği eğitim için kullan.</p>
+<details><summary>examples/calculator/main.go</summary><pre><code><span class="comment">// Each connection carries one expression and one server-computed reply.</span>
+<span class="kw">package</span> main
+
+<span class="kw">import</span> (
+	<span class="str">&#34;flag&#34;</span>
+	<span class="str">&#34;fmt&#34;</span>
+	<span class="str">&#34;log&#34;</span>
+	<span class="str">&#34;math&#34;</span>
+	<span class="str">&#34;strconv&#34;</span>
+	<span class="str">&#34;strings&#34;</span>
+	<span class="str">&#34;time&#34;</span>
+
+	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EaysTcpLib/examples/internal/demo&#34;</span>
+)
+
+<span class="kw">var</span> config = eaystcp.MessageConfig{MaxBytes: <span class="num">128</span>, Timeout: <span class="num">10</span> * time.Second}
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+	server := flag.<span class="fn">Bool</span>(<span class="str">&#34;server&#34;</span>, false, <span class="str">&#34;serve one request per connection until Ctrl+C&#34;</span>)
+	addr := flag.<span class="fn">String</span>(<span class="str">&#34;addr&#34;</span>, <span class="str">&#34;127.0.0.1:8445&#34;</span>, <span class="str">&#34;TCP address&#34;</span>)
+	flag.<span class="fn">Parse</span>()
+	<span class="kw">if</span> *server {
+		<span class="kw">if</span> err := <span class="fn">serve</span>(*addr); err != nil {
+			log.<span class="fn">Fatal</span>(err)
+		}
+		<span class="kw">return</span>
+	}
+	<span class="kw">if</span> flag.<span class="fn">NArg</span>() != <span class="num">3</span> {
+		log.<span class="fn">Fatal</span>(<span class="str">&#34;usage: calculator [flags] -- 6 &#39;*&#39; 7&#34;</span>)
+	}
+	reply, err := <span class="fn">request</span>(*addr, strings.<span class="fn">Join</span>(flag.<span class="fn">Args</span>(), <span class="str">&#34; &#34;</span>))
+	<span class="kw">if</span> err != nil {
+		log.<span class="fn">Fatal</span>(err)
+	}
+	quoted := strconv.<span class="fn">Quote</span>(reply)
+	fmt.<span class="fn">Println</span>(quoted[<span class="num">1</span> : <span class="fn">len</span>(quoted)-<span class="num">1</span>])
+}
+
+<span class="kw">func</span> <span class="fn">request</span>(addr, expr string) (string, error) {
+	c, err := demo.<span class="fn">Dial</span>(addr, config)
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> <span class="str">&#34;&#34;</span>, err
+	}
+	<span class="kw">defer</span> c.<span class="fn">Close</span>()
+	<span class="kw">if</span> err := c.<span class="fn">Send</span>([]<span class="fn">byte</span>(expr)); err != nil {
+		<span class="kw">return</span> <span class="str">&#34;&#34;</span>, err
+	}
+	reply, err := c.<span class="fn">Receive</span>()
+	<span class="kw">return</span> <span class="fn">string</span>(reply), err
+}
+
+<span class="kw">func</span> <span class="fn">serve</span>(addr string) error {
+	l, err := eaystcp.<span class="fn">Listen</span>(addr, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> err
+	}
+	<span class="kw">defer</span> l.<span class="fn">Close</span>()
+	fmt.<span class="fn">Println</span>(<span class="str">&#34;Listening / Dinleniyor&#34;</span>, l.<span class="fn">Addr</span>())
+	<span class="kw">for</span> {
+		c, err := l.<span class="fn">AcceptMessages</span>(config)
+		<span class="kw">if</span> err != nil {
+			<span class="kw">return</span> err
+		}
+		<span class="comment">// Sequential by design. A failed client only ends its own request.</span>
+		<span class="kw">if</span> err := <span class="fn">handle</span>(c); err != nil {
+			log.<span class="fn">Print</span>(err)
+		}
+	}
+}
+
+<span class="kw">func</span> <span class="fn">handle</span>(c *eaystcp.MessageConn) error {
+	<span class="kw">defer</span> c.<span class="fn">Close</span>()
+	msg, err := c.<span class="fn">Receive</span>()
+	<span class="kw">if</span> err != nil {
+		<span class="kw">return</span> err
+	}
+	<span class="kw">return</span> c.<span class="fn">Send</span>([]<span class="fn">byte</span>(<span class="fn">calculate</span>(<span class="fn">string</span>(msg))))
+}
+
+<span class="kw">func</span> <span class="fn">calculate</span>(expr string) string {
+	fields := strings.<span class="fn">Fields</span>(expr)
+	<span class="kw">if</span> <span class="fn">len</span>(fields) != <span class="num">3</span> {
+		<span class="kw">return</span> <span class="str">&#34;ERR syntax&#34;</span>
+	}
+	a, errA := strconv.<span class="fn">ParseFloat</span>(fields[<span class="num">0</span>], <span class="num">64</span>)
+	b, errB := strconv.<span class="fn">ParseFloat</span>(fields[<span class="num">2</span>], <span class="num">64</span>)
+	<span class="kw">if</span> errA != nil || errB != nil || !<span class="fn">finite</span>(a) || !<span class="fn">finite</span>(b) {
+		<span class="kw">return</span> <span class="str">&#34;ERR number&#34;</span>
+	}
+	<span class="kw">var</span> result float64
+	<span class="kw">switch</span> fields[<span class="num">1</span>] {
+	<span class="kw">case</span> <span class="str">&#34;+&#34;</span>:
+		result = a + b
+	<span class="kw">case</span> <span class="str">&#34;-&#34;</span>:
+		result = a - b
+	<span class="kw">case</span> <span class="str">&#34;*&#34;</span>:
+		result = a * b
+	<span class="kw">case</span> <span class="str">&#34;/&#34;</span>:
+		<span class="kw">if</span> b == <span class="num">0</span> {
+			<span class="kw">return</span> <span class="str">&#34;ERR division by zero&#34;</span>
+		}
+		result = a / b
+	<span class="kw">default</span>:
+		<span class="kw">return</span> <span class="str">&#34;ERR operator&#34;</span>
+	}
+	<span class="kw">if</span> !<span class="fn">finite</span>(result) {
+		<span class="kw">return</span> <span class="str">&#34;ERR overflow&#34;</span>
+	}
+	<span class="kw">return</span> <span class="str">&#34;OK &#34;</span> + strconv.<span class="fn">FormatFloat</span>(result, <span class="str">&#39;g&#39;</span>, -<span class="num">1</span>, <span class="num">64</span>)
+}
+
+<span class="kw">func</span> <span class="fn">finite</span>(n float64) bool { <span class="kw">return</span> !math.<span class="fn">IsNaN</span>(n) &amp;&amp; !math.<span class="fn">IsInf</span>(n, <span class="num">0</span>) }
+</code></pre></details>
+<p><a href="#demo">Ortak demo.Dial yardımcısını incele ↑</a></p>
+</section>
+<section id="api">
+<h2>Genel API</h2>
+<p>Her satır bir çağrı gösterir. Bağlantıyı veya yanıtı kullanmadan önce dönen hatayı kontrol et. Tam program için örneklerin kaynak kodunu aç.</p>
+<h3>Bağlan ve dinle</h3>
+<dl>
+<dt>eaystcp.Listen(addr, cert, key)</dt><dd>PEM dosya yollarını kullanarak varsayılan sınırlarla TCP dinleyicisi başlatır.</dd>
+<dt>server.Listen(addr, cert, key)</dt><dd>Server ayarlarını uygular. Portu işletim sisteminin seçmesi için 0 kullan.</dd>
+<dt>l.Addr()</dt><dd>Dinlenen net.Addr değerini verir. Adres ve port için l.Addr().String() kullan.</dd>
+<dt>l.Accept()</dt><dd>TLS akışını bekler. Dönen net.Conn bağlantısını çağıran taraf kapatmalıdır.</dd>
+<dt>eaystcp.DialContext(ctx, addr)</dt><dd>Sistem kökleriyle bağlanır. Bağlam TCP kurulumunu ve el sıkışmasını kapsar.</dd>
+<dt>client.DialContext(ctx, addr)</dt><dd>Güven köklerini Client.Roots ile seçer. Bağlantıdan sonra okuma ve yazma sürelerini ayrıca ayarla.</dd>
+</dl>
+<h3>Çerçeve alışverişi</h3>
+<dl>
+<dt>l.AcceptMessages(cfg)</dt><dd>Sunucunun bayt bütçesine bağlı bir MessageConn kabul eder.</dd>
+<dt>client.DialMessages(ctx, addr, cfg)</dt><dd>Mesaj modunda bağlanır. İki uçta aynı EnablePing ayarını kullan.</dd>
+<dt>m.Send([]byte("hi"))</dt><dd>Tek çerçeve yazar. Eşzamanlı gönderimler sıraya girer. Başarı karşı tarafın mesajı okuduğunu garanti etmez.</dd>
+<dt>m.Receive()</dt><dd>Tam gövde veya hata döndürür. Send ile aynı anda çalışabilir. Bozuk çerçeve bağlantıyı kapatır.</dd>
+<dt>m.Ping(ctx)</dt><dd>Bir PONG bekler. Her yönde saniyede bir istek ve aynı anda tek bekleyen yanıt olabilir. Gönderim sonrası zaman aşımı bağlantıyı kapatır.</dd>
+<dt>m.Close()</dt><dd>Mesaj alışverişini durdurup alttaki akışı serbest bırakır.</dd>
+</dl>
+<h3>İzle ve durdur</h3>
+<dl>
+<dt>l.Stats()</dt><dd>Kaynak kullanımını ve hata sayaçlarını o anki değerleriyle verir.</dd>
+<dt>eaystcp.OpenSSLVersion()</dt><dd>Tanılama için çalışma anında yüklenen sürümü verir.</dd>
+<dt>l.Close()</dt><dd>Yeni bağlantı alımını durdurur, bekleyen Accept çağrılarını uyandırır. Teslim edilmiş bağlantılar açık kalır.</dd>
+<dt>l.Shutdown(ctx)</dt><dd>Kabulü durdurup çalışanları ve etkin bağlantıları bekler. Süre dolarsa kalanları kapatıp bağlam hatası döndürür. Temizliği beklemek için yeni bağlamla tekrar çağırabilirsin.</dd>
+</dl>
+<h3>Sistem kökleriyle bağlan</h3>
+<p>Sistem köklerinin güvendiği bir sunucu için aşağıdaki işlevi kullan. Yerel deneme sertifikası için istemci örneğini kullan. context, net ve EaysTcp modülünü içe aktar.</p>
+<pre><code>func openStream(ctx context.Context, addr string) (net.Conn, error) {
+    return eaystcp.DialContext(ctx, addr)
+}</code></pre>
+</section>
+<section id="sinirlar">
+<h2>Sınırlar ve sayaçlar</h2>
+<p>Sıfır değerler varsayılanları seçer. Bu Go işlevi daha dar sınırlar koyar ve gerçek portu yazdırır. Deneme PEM yollarıyla çağır. Aşağıdaki iki işlev context, fmt, time ve EaysTcp modülünü kullanır.</p>
+<pre><code>func start(cert, key string) (*eaystcp.Listener, error) {
+    server := eaystcp.Server{
+        MaxConnections: 32, MaxHandshakes: 4,
+        HandshakeTimeout: 5 * time.Second,
+    }
+    l, err := server.Listen("127.0.0.1:0", cert, key)
+    if err != nil {
+        return nil, err
+    }
+    fmt.Println(l.Addr(), l.Stats(), eaystcp.OpenSSLVersion())
+    return l, nil
+}</code></pre>
+<dl>
+<dt>MaxConnections</dt><dd>Bekleyenler dahil 256 bağlantı. Fazlası kapatılır.</dd>
+<dt>MaxHandshakes</dt><dd>Aynı anda 16 el sıkışması veya teslim bekleyen oturum.</dd>
+<dt>HandshakeTimeout</dt><dd>Sunucuda TLS ve teslim için toplam 10 saniye.</dd>
+<dt>MaxBytes</dt><dd>Mesaj başına 1 MiB, en fazla 16 MiB. Aktarılan gövdeler için dinleyicide 64 MiB ortak bütçe.</dd>
+<dt>Timeout</dt><dd>Boşta bekleyen okumalar dahil çerçeve başına 30 saniye. Her baytta süre sıfırlanmaz.</dd>
+</dl>
+<p><code>Active</code> · <code>Pending</code> · <code>MessageBytes</code> — teslim edilmiş bağlantılar, bekleyen bağlantılar ve ayrılan gövde baytları.</p>
+<p><code>Refused</code> · <code>HandshakeErrors</code> · <code>ProtocolErrors</code> · <code>AcceptTimeouts</code> — birikimli kapasite retleri, el sıkışma hataları, protokol hataları ve TLS bitmesine rağmen zamanında alınmayan oturumlar.</p>
+<pre><code>func stop(l *eaystcp.Listener) error {
+    ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+    defer cancel()
+    return l.Shutdown(ctx)
+}</code></pre>
+</section>
+<section id="test">
+<h2>Derlemeyi doğrula</h2>
+<p>Depo kökünde gerçek yerel TCP testlerini zorunlu tut. Ardından bağlantı döngülerini ve 32 KiB aktarımı ölç. B/op Go tahsislerini gösterir, OpenSSL belleğini kapsamaz.</p>
+<pre><code>EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 ./...
+EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' \
+  -bench '^BenchmarkTCP' -benchmem -benchtime=1s -count=3 -timeout 90s .</code></pre>
+<details><summary>Linux · 10 dakikalık TCP yükü</summary>
+<p>Her oturum 32 KiB gönderir ve yanıtı doğrular. baseline ve idle satırlarındaki rssKiB, heapKiB ve fds değerlerini karşılaştır.</p>
+<pre><code>EAYSTCP_REQUIRE_TCP=1 EAYSTCP_SOAK=10m go test -buildvcs=false \
+  -count=1 -v -timeout 12m -run '^TestTCPSoak$' .</code></pre></details>
+<details><summary>Linux · Üç tur yük ve dinlenme</summary>
+<p>Üçer dakika yük, on saniye dinlenme ve çöp toplama sonrasındaki idle değerlerini karşılaştır. glibc sayaçları sürecin tamamını kapsar. Destek yoksa -1 görünür.</p>
+<pre><code>EAYSTCP_REQUIRE_TCP=1 EAYSTCP_SOAK=3m EAYSTCP_SOAK_CYCLES=3 \
+  go test -buildvcs=false -count=1 -v -timeout 12m -run '^TestTCPSoak$' .</code></pre></details>
+</section>
+<section id="sorunlar">
+<h2>Sorun giderme</h2>
+<p>Sarmalanmış hataları errors.Is ile karşılaştır. Örneğin <code>errors.Is(err, eaystcp.ErrCapacity)</code>.</p>
+<details><summary>connection refused / address already in use</summary><p>Önce dinleyiciyi başlat. Mesaj örneğinden önce ham sunucuyu durdur. İkisi de 8443 kullanır. Sohbet 8444, hesap makinesi 8445 kullanır.</p></details>
+<details><summary>x509</summary><p>Hedef IP ve güvenilen sertifikayı kontrol et. Bir günlük sertifikayı yeni bir dizinde yenile ve iki ucu yeniden başlat.</p></details>
+<details><summary>OpenSSL / ErrProfile</summary><p>pkg-config, geliştirme başlıkları ve iki uçtaki TLS profilini kontrol et. Yüklenen sürümü OpenSSLVersion() ile doğrula.</p></details>
+<details><summary>ErrMessage / ErrCapacity</summary><p>Gönderim öncesi rette mesajı küçült veya kuyruğun boşalmasını bekle. Geçersiz gelen çerçeveden sonra yeniden bağlan.</p></details>
+<details><summary>ErrPingBusy / ErrPingDisabled</summary><p>Önceki yanıtı ve bir saniyelik aralığı bekle. Kapalıysa iki uçta da EnablePing ayarlayıp yeniden bağlan.</p></details>
+<details><summary>io.ErrUnexpectedEOF / os.ErrDeadlineExceeded</summary><p>Çerçeve erken bitti veya süre doldu. Kısmi veriyi at ve mesaj modunda yeniden bağlan. İki uçtaki modu ve boşta geçen süreyi kontrol et.</p></details>
+<details><summary>socket: operation not permitted</summary><p>Yerel TCP bağlantılarına izin veren bir terminal veya CI ortamı kullan.</p></details>
+</section>
+<footer>EaysTcp · Go <a href="#ust">Başa dön ↑</a></footer>
+</article></div></main>
+</body></html>

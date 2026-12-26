@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"eaystcp/internal/soakmem"
+	"github.com/hackpatato/EaysTcpLib/internal/soakmem"
 )
 
 type soakPlan struct {

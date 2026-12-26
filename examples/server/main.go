@@ -1,11 +1,12 @@
 package main
 
 import (
-	"eaystcp"
 	"io"
 	"log"
 	"net"
 	"time"
+
+	"github.com/hackpatato/EaysTcpLib"
 )
 
 func main() {

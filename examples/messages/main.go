@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"eaystcp"
+	"github.com/hackpatato/EaysTcpLib"
 )
 
 const address = "127.0.0.1:8443"

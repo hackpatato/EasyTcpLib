@@ -1,5 +1,9 @@
 # EaysTcp görev planı
 
+## English overview
+
+The [English guide](docs/index.html) includes the public API, direct chat and a TCP calculator. See [verification results](REPORT.md) for local evidence. The four open release tasks are minimum Go version validation, Linux/macOS/Windows CI results, CI vulnerability checks including separate OpenSSL review, and an independent security assessment. The detailed checklist below tracks each item in Turkish.
+
 EaysTcp, Go uygulamalarında güvenli TCP bağlantıları kurmayı ve yönetmeyi kolaylaştırır. Geliştirici sunucu kimliğini ve güven kaynağını belirtir. TLS uygulaması anahtar anlaşmasını, şifrelemeyi ve bütünlük denetimini yürütür.
 
 İlk sürümde önce 1. bölümdeki uyumluluk denemesini tamamla. Ham akış API’si tek başına kullanılabilsin. Mesajlaşma veya canlılık kontrolü eklenirse ilgili güvenlik testleri de aynı sürümde geçsin. Her görevi doğrulama sonucu veya test bağlantısıyla kapat.
@@ -87,18 +91,24 @@ Heartbleed (CVE-2014-0160), eski OpenSSL sürümlerinin TLS Heartbeat işleme ko
 - [x] [TCP benchmark’larını](README.md#yerel-tcp-performansı) gerçek soketlerle üç kez çalıştır. Ortamı, bağlantı hızını, Go tahsislerini ve aktarım hızını raporla. [Sonuçlar](REPORT.md#tcp-performans-sonuçları)
 - [x] Linux yük testinde süreç belleğini, açık tanıtıcıları, goroutine ve dinleyici sayaçlarını kaydet. Ortak test akışını işletim sistemi borularıyla doğrula. [Sonuçlar](REPORT.md#linux-yük-testi)
 - [x] Uzun süreli gerçek TCP yükünde süreç belleğini, açık tanıtıcıları ve dinleyici sayaçlarını izle. Yük sona erdiğinde kaynakların durumunu kaydet. [12.001 oturumun sonuçları](REPORT.md#gerçek-tcp-yük-testi)
-- [ ] GitHub depo yolu kesinleşince modül adını, örnekleri ve `soak_linux_test.go` içindeki `internal/soakmem` içe aktarma yolunu birlikte güncelle. Üç örneği yeniden derle ve kılavuzu yeniden üret.
-- [ ] Yayımlamadan önce izlenen ve sahnelenen dosyaları yerel anahtar, sertifika ve araçlar açısından kontrol et. [Devir notları](HANDOFF.md#github-ve-sürüm-hazırlığı)
+- [x] GitHub depo yolu kesinleşince modül adını, örnekleri ve `soak_linux_test.go` içindeki `internal/soakmem` içe aktarma yolunu birlikte güncelle. Üç örneği yeniden derle ve kılavuzu yeniden üret. [Sonuçlar](REPORT.md#sürüm-hazırlığı-kontrolleri)
+- [x] Yayımlamadan önce izlenen ve sahnelenen dosyaları yerel anahtar, sertifika ve araçlar açısından kontrol et. [Devir notları](HANDOFF.md#github-ve-sürüm-hazırlığı) [Sonuçlar](REPORT.md#sürüm-hazırlığı-kontrolleri)
 
 - [x] Aktarım tahsislerini Go bellek profiliyle incele. [Profil ve sonuçlar](REPORT.md#aktarım-tahsislerinin-incelenmesi)
-- [ ] [Tampon değişikliği sonrası gerçek TCP tahsislerini](HANDOFF.md#yeni-oturumda-buradan-başlayın) tekrar ölç ve ilk bağlantı turundaki değişkenliği ayrı süreçlerde kontrol et.
-- [x] GitHub Pages için Türkçe kullanım kılavuzu ve çalıştırılabilir mesaj örneği hazırla. [Kılavuz](docs/index.html) · [Güncellik testi](internal/guide/main_test.go)
+- [x] [Tampon değişikliği sonrası gerçek TCP tahsislerini](HANDOFF.md#yeni-oturumda-buradan-başlayın) tekrar ölç ve ilk bağlantı turundaki değişkenliği ayrı süreçlerde kontrol et. [Sonuçlar](REPORT.md#tampon-değişikliği-sonrası-tcp)
+- [x] GitHub Pages için Türkçe kullanım kılavuzu ve çalıştırılabilir mesaj örneği hazırla. [Kılavuz](docs/tr.html) · [Güncellik testi](internal/guide/main_test.go)
 
 - [x] Aynı süreçte yük ve dinlenme turlarını destekle. Go ve glibc bellek ölçümlerini ayrı raporla. [603 oturumluk boru testi](REPORT.md#tekrarlı-yük-ve-dinlenme)
 - [x] [Üç turlu gerçek TCP testi](README.md#aynı-süreçte-yük-ve-dinlenme) ile dinlenme örneklerini karşılaştır. Sonuçları ve ölçüm sınırlarını kaydet. [10.803 oturumun sonuçları](REPORT.md#üç-turlu-gerçek-tcp-testi)
 
 - [x] glibc önbelleği ve Go paralelliğinin ölçümlere etkisini sabit oturum sayısıyla karşılaştır. [32.400 oturumun sonuçları](REPORT.md#glibc-bellek-karşılaştırması)
-- [ ] [LeakSanitizer denemesini](HANDOFF.md#bellek-incelemesi) desteklenen Linux ortamında tamamla ve tarama sonucunu kaydet.
+- [x] [LeakSanitizer denemesini](HANDOFF.md#bellek-incelemesi) desteklenen Linux ortamında tamamla ve tarama sonucunu kaydet. [Sonuçlar](REPORT.md#sürüm-hazırlığı-kontrolleri)
+
+## 11. Eğitim örnekleri ve iki dilde yayın
+
+- [x] İngilizce ve Türkçe API ve kullanım kılavuzlarını aynı kaynaklardan üret. [English](docs/index.html) · [Türkçe](docs/tr.html) · [Test](internal/guide/main_test.go)
+- [x] İki eşin doğrudan konuştuğu TCP örneğini hazırla ve doğrula. [Chat](examples/chat/main.go) · [Sonuçlar](REPORT.md#eğitim-örnekleri)
+- [x] İki sayı ve işlemi istemciden alıp sunucuda hesapla. [Calculator](examples/calculator/main.go) · [Sonuçlar](REPORT.md#eğitim-örnekleri)
 
 ## Teknik kaynaklar
 

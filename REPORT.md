@@ -1,5 +1,11 @@
 # EaysTcp prototip doğrulaması
 
+## English verification summary
+
+Linux amd64, Go 1.27.5 and OpenSSL 4.1.1 were used locally. Build, vet, loopback tests, race checks and both guide freshness checks passed. All five binaries ran with a temporary certificate. The chat exchanged messages in both directions and closed on /quit. The calculator handled all four operators, negative numbers, division by zero and an invalid operator, then served another valid request.
+
+The earlier [TCP benchmark](#tampon-değişikliği-sonrası-tcp) reported a median of 2,580.93 MB/s for 32 KiB writes and 186.8 sequential connection cycles per second. These loopback measurements varied with CPU conditions. They do not establish multi-user capacity. Local vulnerability and selected leak checks reported no findings within their scope. Cross-platform CI results, OpenSSL advisory review and independent security review remain open.
+
 Linux amd64 üzerinde Go 1.27.5 ve OpenSSL 4.1.1 kullanıldı. İstemci Go TLS, sunucu cgo üzerinden OpenSSL kullanır. Anahtar anlaşması SecP384r1MLKEM1024, şifre takımı TLS_AES_256_GCM_SHA384, protokol TLS 1.3 olarak doğrulandı. Sunucu oturum biletlerini ve oturum önbelleğini kapatır. TLS Heartbeat kullanılmaz. Mesaj modunda isteğe bağlı PING/PONG desteği vardır. [TestOpenSSLVersion](lifecycle_test.go) yüklenen kitaplığın OpenSSL 4.1.1 olduğunu doğruladı.
 
 ## Sonuçlar
@@ -183,6 +189,93 @@ Normal testler, vet ve yarış denetimi geçti. Seçili yaşam döngüsü testle
 
 Son geçişte `gofmt` değişiklik bildirmedi. `GOFLAGS=-buildvcs=false` ile derleme, vet, normal testler, kılavuzun güncellik testi ve yarış denetimi geçti. Soket gerektiren testler bu ortamda atlandı. Yukarıdaki gerçek TCP ölçümleri kullanıcının terminalinden geldi. Bu geçişte uygulama kodu değişmedi.
 
+## Tampon değişikliği sonrası TCP
+
+26 Aralık 2026 tarihinde Linux amd64, Intel Core i7-14650HX, Go 1.27.5 ve OpenSSL 4.1.1 ile [devir notlarındaki komut](HANDOFF.md#yeni-oturumda-buradan-başlayın) çalıştırıldı. Üç ayrı süreçte üçer tur geçti. Her aktarımda hedef TLS profili ve alınan toplam bayt sayısı doğrulandı. Hücrelerdeki değerler tur sırasındadır. Eski satırlar [önceki tek sürecin](#tcp-performans-sonuçları) ölçümleridir.
+
+| Süreç | Bağlantı/s | B/op (bağlantı) | allocs/op (bağlantı) |
+| --- | --- | --- | --- |
+| Eski | 143,1 / 327,6 / 357,6 | 142530 / 140902 / 140955 | 503 / 469 / 469 |
+| 1 | 176,0 / 237,5 / 186,8 | 108260 / 107938 / 107901 | 473 / 466 / 466 |
+| 2 | 145,3 / 147,0 / 221,8 | 109701 / 108030 / 108026 | 499 / 466 / 466 |
+| 3 | 162,8 / 191,7 / 228,2 | 109757 / 107986 / 107874 | 500 / 466 / 466 |
+
+| Süreç | Aktarım (MB/s) | B/op (32 KiB) | allocs/op (32 KiB) |
+| --- | --- | --- | --- |
+| Eski | 1039,40 / 1027,20 / 926,34 | 32766 / 32779 / 34967 | 2 / 2 / 2 |
+| 1 | 2628,46 / 2373,94 / 3576,12 | 1 / 1 / 0 | 0 / 0 / 0 |
+| 2 | 2775,54 / 2626,29 / 2179,52 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 3 | 2342,56 / 725,67 / 2580,93 | 1 / 3 / 1 | 0 / 0 / 0 |
+
+Üç süreçte de ilk bağlantı turu sonraki ikisinden yavaştı ve daha fazla Go tahsisi bildirdi. İkinci süreçte ilk iki hız birbirine çok yakındı. Dokuz turun ortancası 186,8 bağlantı/s ile eski 327,6 değerinin altında kaldı. Aktarım ortancası 1.027,20 MB/s’den 2.580,93 MB/s’ye çıktı. Hızlar geniş aralıkta değişti. Farklı zamanlarda alınan ölçümler hız farkının nedenini ayırmıyor. Aktarımda Go tahsislerindeki azalma dokuz turda da görüldü. Sayaçlar OpenSSL belleğini kapsamıyor.
+
+## Sürüm hazırlığı kontrolleri
+
+26 Aralık 2026 tarihinde Linux üzerinde aşağıdaki kontroller tamamlandı.
+
+- Git origin adresine göre modül yolu `github.com/hackpatato/EaysTcpLib` oldu. Üç örnek ve Linux yük testinin içe aktarma yolları güncellendi. Kılavuz yeniden üretildi.
+- `go build -buildvcs=false ./...` ve `go vet -buildvcs=false ./...` geçti. `EAYSTCP_REQUIRE_TCP=1` ile `go test -buildvcs=false -count=1 ./...` ve `go test -buildvcs=false -race -count=1 -timeout 120s ./...` geçti. Kılavuzun güncellik testi de bu koşularda çalıştı.
+- [LeakSanitizer komutu](HANDOFF.md#bellek-incelemesi) iş parçacıklarını inceleme izniyle 9,696 saniyede geçti. TestPipeSoak, TestConnectionLifecycle ve TestTerminalErrorReleasesSlot için sızıntı raporlanmadı. Bu kısa boru ve yaşam döngüsü testi uzun TCP koşusundaki RSS artışının nedenini belirlemiyor.
+- Go 1.27.5 ve govulncheck v1.9.0 ile yerel `GOFLAGS=-buildvcs=false ./.tools/bin/govulncheck ./...` taraması bulgu bildirmedi. Modülde üçüncü taraf Go bağımlılığı yok. Sistem OpenSSL kitaplığı bu taramanın kapsamı dışında.
+- `git status --short`, `git ls-files`, `git ls-files -ci --exclude-standard` ve `git diff --cached` incelendi. İzlenen dosyalarda yerel anahtar, sertifika, ortam dosyası veya yerel araç görülmedi. İzlenen ve yok sayılan dosyaların kesişimi ile sahnelenmiş değişiklikler boştu. Kontrol mevcut çalışma ağacı ve dizinle sınırlı.
+
+## Bağlantı süresinin incelenmesi
+
+26 Aralık 2026, Linux amd64, i7-14650HX, Go 1.27.5, OpenSSL 4.1.1 ve GOMAXPROCS=24. Önceki 327,6 ve 186,8 bağlantı/s ölçümlerinde çekirdek frekansı kaydedilmedi. Bu iki sonucu tampon değişikliğine bağlamak için yeterli kanıt yok.
+
+### Tampon karşılaştırması
+
+Git geçmişinde değişiklik öncesi kaynak bulunmadı. Geçici kopyada yalnızca `stream.receive` içindeki okuma ve BIO_write için sırasıyla `c.input[:]` ve `&c.input[0]` kullanılarak dizi yolu yeniden oluşturuldu. A dizi, B güncel dilim yoludur. Her koşulda `BenchmarkTCPConnectClose` dört kez A-B-B-A sırasında, süreç başına 300 bağlantıyla çalıştı. Aşağıda sekizer süreç ortancası var.
+
+| İzin verilen CPU | A bağlantı/s | B bağlantı/s | A B/op | B B/op | B daha hızlı olan komşu çift |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0–23 | 215,45 | 179,65 | 141899 | 108944,5 | 3/8 |
+| 8 ve 10 | 197,05 | 173,95 | 141992,5 | 109093 | 6/8 |
+
+İkinci deneyde geçici bir test ikilisinde iki okuma yolu aynı dinleyici ve sertifikayla CPU 8 üzerinde dönüşümlü çalıştı. Her grup 20 bağlantı içerdi. İlk dört ısınma grubundan sonra 25 A-B-B-A dizisinde grup başına ortalama bağlantı süresinin ortancası A için 1,614 ms, B için 1,524 ms oldu. Süre farkının yönü deneyler arasında değişti. Güncel yolun bağlantı başına yaklaşık 32 KiB Go tahsis avantajı ayrı süreçlerde korundu.
+
+### İşlemci seçimi ve aşamalar
+
+[Yeni ölçüm](README.md#bağlantı-süresini-aşamalara-ayırma) ile güncel kodda CPU 0–23, 8 ve 10, 16 ve 17 kümelerinin her birinde beşer 250 bağlantılık tur çalıştı. Toplam sürenin yaklaşık %93–96’sı istemcinin TLS aşamasında geçti. Bu süre sunucu yanıtını ve zamanlayıcı beklemelerini de içerir.
+
+Ardından aynı ikili tek CPU ve iki CPU koşullarında üç kez A-B-B-A sırasıyla çalıştı. Her satır altı ayrı sürecin ortancalarını gösterir. Süreler ms cinsindendir. Her 50 ms’de izin verilen CPU’ların en yüksek `scaling_cur_freq` değeri örneklendi ve süreç başına ortancası alındı. Bu, işlem sırasında gerçekleşen saat hızının yaklaşık göstergesidir.
+
+| CPU | Frekans (GHz) | TCP | TLS | Accept | Kapanış | Toplam |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 3,44 | 0,072 | 1,784 | 0,041 | 0,084 | 1,991 |
+| 8 ve 10 | 0,95 | 0,124 | 3,792 | 0,082 | 0,101 | 4,096 |
+
+```sh
+d=$(mktemp -d)
+go test -buildvcs=false -c -o "$d/phases" .
+for cycle in 1 2 3; do
+  for cpus in 8 8,10 8,10 8; do
+    echo "$cpus"
+    GOMAXPROCS=24 EAYSTCP_REQUIRE_TCP=1 taskset -c "$cpus" "$d/phases" -test.run '^$' -test.bench '^BenchmarkConnectionPhases$' -test.benchtime=300x || exit 1
+  done
+done
+```
+
+Komut süreleri ölçer. Frekans harici örneklendi. CPU numaraları bu makineye özgüdür. Aynı kodla iki katı aşan süre farkı görüldü. İşlemci frekansı ve zamanlama koşulları güçlü bir olası açıklama sunuyor. Çekirdek seçimi ikisini birlikte etkilediğinden katkıları ayrılamıyor. Seri yerel bağlantı testi eşzamanlı sunucu kapasitesini ölçmez. Üretim ayarları ve TLS kodu değiştirilmedi.
+
+Derleme, vet, biçim kontrolü, gerçek TCP zorunlu normal testler ve yarış denetimi geçti. Yeni benchmark ayrıca yarış denetimiyle 20 bağlantıda geçti.
+
+## Eğitim örnekleri
+
+Beş program `go build -buildvcs=false -o "$demo/" ./examples/...` ile geçici dizine derlendi. Bir günlük yerel sertifikayla ayrı süreçler arasında gerçek TCP kullanıldı.
+
+- Ham akış ve ping etkin mesaj örnekleri `Merhaba EaysTcp!` döndürdü.
+- `./chat -listen -addr 127.0.0.1:0` ile açılan eşe ikinci süreç yazdırılan adresle bağlandı. İki yönde “merhaba” ve “hi” doğrulandı. Dinleyen eşin /quit komutuyla iki süreç de başarıyla çıktı. İki ayrı fiziksel bilgisayar denenmedi.
+- Hesap makinesi geçici portta 8 + 4, −3 − 5, 6 × 7 ve 7 / 2 için sırasıyla 12, −8, 42 ve 3.5 döndürdü. Sıfıra bölme ve tanımsız işlem hatalarından sonra 1 + 9 için 10 döndürdü.
+- `go build -buildvcs=false ./...`, `go vet -buildvcs=false ./...` ve `gofmt -l *.go examples internal` sorunsuz tamamlandı. `EAYSTCP_REQUIRE_TCP=1` ile normal ve yarış denetimli testler geçti. Yeni testler satır sınırını, terminal kontrol karakterlerini, sohbet kapanışını, sayı ve işlem hatalarını denetler.
+- `go run -buildvcs=false ./internal/guide` ile iki sayfa üretildi. `TestPublishedGuide` dil, örnek kaynakları, dahili bağlantılar ve güncelliği denetledi. Firefox ile yerel önizleme yapıldı. GitHub Pages yayını kullanıcıya ait.
+
+## Kılavuz arayüzü
+
+TypeScript 5.9.3 ile `tsc -p internal/guide` ve `tsc -p internal/guide --noEmit` geçti. Go aracı kaynak kodlarını HTML için kaçışlayıp renklendiriyor. `TestHighlightPreservesCodeAndEscapesMarkup` işaretlemenin metni değiştirmediğini ve kaynak içindeki HTML etiketlerinin çalıştırılabilir işaretlemeye dönüşmediğini denetliyor. Derleme, vet ve iki dilde kılavuz testleri geçti.
+
+Yerel Firefox önizlemelerinde İngilizce masaüstü (1440 × 990) ve Türkçe mobil (390 × 890) görünüm kontrol edildi. Geçici tarayıcı testinde iki dilde Ctrl+K, DialMessages araması, Enter ile geçiş, sonuçsuz arama, mobil menü, etkin bölüm ve dil bağlantıları doğrulandı. Kopyalama testinde sistem panosu yerine bir test işlevi gönderilen metni kontrol etti. Canlı GitHub Pages ortamı denenmedi.
+
 ## Açık işler
 
-[Devir notlarındaki](HANDOFF.md#yeni-oturumda-buradan-başlayın) LeakSanitizer kontrolü, üç işletim sistemindeki CI sonuçları, tampon değişikliği sonrası TCP benchmark sonuçları, güncel kodun CI güvenlik taraması ve bağımsız güvenlik incelemesi bekleniyor. Üretim öncesinde çalışan OpenSSL sürümünü ve [üretici duyurularını](https://openssl-library.org/news/vulnerabilities/) kontrol edin.
+En düşük Go sürümünün CI doğrulaması, üç işletim sistemindeki CI sonuçları, CI güvenlik taraması, çalışma anındaki OpenSSL sürümünün üretici duyurularıyla karşılaştırılması ve bağımsız güvenlik incelemesi bekleniyor.

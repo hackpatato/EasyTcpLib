@@ -76,6 +76,50 @@ func BenchmarkTCPConnectClose(b *testing.B) {
 	b.ReportMetric(float64(b.N)/b.Elapsed().Seconds(), "connections/s")
 }
 
+// BenchmarkConnectionPhases times successive client-visible intervals on TCP.
+// Server handshake work can overlap the dial and client handshake.
+func BenchmarkConnectionPhases(b *testing.B) {
+	l, client := loopbackListener(b, time.Minute)
+	address := l.Addr().String()
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		b.Fatal(err)
+	}
+	var dial, handshake, accept, closeBoth time.Duration
+	for b.Loop() {
+		start := time.Now()
+		raw, err := new(net.Dialer).DialContext(b.Context(), "tcp", address)
+		if err != nil {
+			b.Fatal(err)
+		}
+		connected := time.Now()
+		peer, err := client.connect(b.Context(), raw, host)
+		if err != nil {
+			b.Fatal(err)
+		}
+		verified := time.Now()
+		server, err := l.Accept()
+		if err != nil {
+			peer.Close()
+			b.Fatal(err)
+		}
+		accepted := time.Now()
+		peerErr := peer.Close()
+		serverErr := server.Close()
+		if peerErr != nil || serverErr != nil {
+			b.Fatal(peerErr, serverErr)
+		}
+		closeBoth += time.Since(accepted)
+		dial += connected.Sub(start)
+		handshake += verified.Sub(connected)
+		accept += accepted.Sub(verified)
+	}
+	b.ReportMetric(float64(dial)/float64(b.N), "dial-ns/op")
+	b.ReportMetric(float64(handshake)/float64(b.N), "tls-ns/op")
+	b.ReportMetric(float64(accept)/float64(b.N), "accept-ns/op")
+	b.ReportMetric(float64(closeBoth)/float64(b.N), "close-ns/op")
+}
+
 func BenchmarkTCPTransfer(b *testing.B) {
 	l, client := loopbackListener(b, time.Minute)
 	server, peer := benchmarkTCPPair(b, l, client)

@@ -3,12 +3,13 @@ package main
 import (
 	"context"
 	"crypto/x509"
-	"eaystcp"
 	"fmt"
 	"io"
 	"log"
 	"os"
 	"time"
+
+	"github.com/hackpatato/EaysTcpLib"
 )
 
 func main() {

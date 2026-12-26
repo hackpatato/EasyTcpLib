@@ -4,7 +4,7 @@ Start with [HANDOFF.md](HANDOFF.md) for the latest verified results, open checks
 
 ## Project Structure
 
-The Go package and its tests live at the repository root. Runnable examples are under `examples/client`, `examples/server` and `examples/messages`. Regenerate `docs/index.html` with `go run -buildvcs=false ./internal/guide` after editing the examples or guide template. Generate temporary test identities with `identity`. Keep credentials out of the repository.
+The Go package and its tests live at the repository root. Runnable programs live under `examples/{client,server,messages,chat,calculator}`. The chat and calculator share `examples/internal/demo`. Regenerate both `docs/index.html` and `docs/tr.html` with `go run -buildvcs=false ./internal/guide` after editing the examples or guide template. After editing `internal/guide/guide.ts`, use TypeScript 5.9.3 and run `tsc -p internal/guide` to regenerate `docs/guide.js`. Generate temporary test identities with `identity`. Keep credentials out of the repository.
 
 ## Build, Test, and Development Commands
 
@@ -19,7 +19,7 @@ go test -buildvcs=false -race -count=1 -timeout 120s ./...
 gofmt -l *.go examples internal
 ```
 
-Follow [README.md](README.md#yerel-deneme) to generate a temporary certificate and run the examples. Set `EAYSTCP_REQUIRE_TCP=1` to require loopback tests. See [REPORT.md](REPORT.md#genişletilmiş-kaynak-testi) for the optional extended test.
+Follow [README.md](README.md#quick-start) to generate a temporary certificate and run the examples. Set `EAYSTCP_REQUIRE_TCP=1` to require loopback tests. See [REPORT.md](REPORT.md#genişletilmiş-kaynak-testi) for the optional extended test.
 
 ## Coding Style and Naming
 
@@ -31,6 +31,14 @@ Use the standard Go testing package. Add tests for new behavior and include a re
 
 ## Commits and Pull Requests
 
-No Git history is available to establish a commit convention. Use short, imperative subjects such as `Add connection timeout tests`. Keep each commit focused on one change.
+Use short, imperative subjects such as `Add connection timeout tests`. Keep each commit focused on one change.
 
 In each pull request, explain the change, link any relevant issue, and list the verification commands and results. If a check could not run, explain what prevented it.
+
+## Türkçe geliştirme rehberi
+
+Önce [devir notlarını](HANDOFF.md) oku. Go paketi ve testleri depo kökünde, beş çalıştırılabilir program `examples` altında bulunur. Sohbet ve hesap makinesi sertifika yüklemek için `examples/internal/demo` paketini kullanır. [Yerel deneme](README.md#yerel-deneme) adımlarıyla başla. Kimlik dosyalarını depoya koyma.
+
+Go 1.27, cgo, C derleyicisi, pkg-config ve gerekli hibrit grubu destekleyen OpenSSL ile yukarıdaki komutları çalıştır. Yeni davranışları Go testleriyle, hata düzeltmelerini regresyon testleriyle doğrula. Ağ testleri için `127.0.0.1:0` ve geçici test kimliği için `identity` kullan. `EAYSTCP_REQUIRE_TCP=1` gerçek soket testlerini zorunlu tutar.
+
+TypeScript arayüzü değişirse `tsc -p internal/guide` ile `docs/guide.js` dosyasını üret. Örnekler veya kılavuz değişirse `go run -buildvcs=false ./internal/guide` ile iki HTML dosyasını üret. `go test -buildvcs=false ./internal/guide` ile güncelliği denetle. Önemli değişiklikleri devir notlarına ve test raporuna kaydet. Her commit tek değişikliğe odaklansın. Çekme isteğinde ilgili sorunu, test sonuçlarını ve yapılamayan kontrollerin nedenlerini belirt.
