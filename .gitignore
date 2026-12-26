@@ -1,0 +1,45 @@
+# Yerel kimlik bilgileri ve TLS dosyaları
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.keylog
+sslkeylog.log
+.aws/
+.ssh/
+secrets/
+
+# Yerel araçlar ve çalışma alanı ayarları
+/.tools/
+/.codex/
+/.agents/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Go derlemeleri, yerel çalışma alanı ve test çıktıları
+/bin/
+/dist/
+/build/
+/client
+/server
+/examples/client/client
+/examples/server/server
+/go.work
+/go.work.sum
+*.exe
+*.test
+*.prof
+*.pprof
+*.log
+/coverage/
+/coverage.out
+/coverage.html

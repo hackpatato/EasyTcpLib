@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="EaysTcp ile Go uygulamalarında TLS bağlantısı kurun. Çalışan sunucu, istemci ve PING/PONG örnekleri.">
+<title>EaysTcp · Go kullanım kılavuzu</title>
+<link rel="stylesheet" href="./guide.css">
+</head>
+<body id="ust">
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header><div class="bar">
+<a class="brand" href="#ust"><i aria-hidden="true"></i>EaysTcp</a>
+<span>Go kullanım kılavuzu</span><a class="last" href="#sorunlar">Sorun giderme ↘</a>
+</div></header>
+<div class="layout">
+<nav aria-label="İçindekiler">
+<strong>Başlangıç</strong>
+<a href="#kurulum">01 &nbsp; Gereksinimler</a>
+<a href="#deneme">02 &nbsp; İlk bağlantı</a>
+<strong>Go ile kullanım</strong>
+<a href="#akis">03 &nbsp; Ham akış</a>
+<a href="#mesaj">04 &nbsp; Mesaj ve Ping</a>
+<a href="#sinirlar">05 &nbsp; Sınırlar ve kapanış</a>
+<strong>Doğrulama</strong>
+<a href="#test">06 &nbsp; Test ve performans</a>
+<a href="#sorunlar">07 &nbsp; Sorun giderme</a>
+</nav>
+<main id="icerik">
+<div class="hero">
+<div class="eyebrow">EaysTcp &nbsp; / &nbsp; Go 1.27</div>
+<h1>İlk TLS bağlantın</h1>
+<p>İki terminal aç, yerel bir sunucu başlat ve istemciden gönderdiğin ilk mesajı geri al.</p>
+<div class="wire" aria-label="İstemci ve sunucu arasında çift yönlü TLS 1.3 bağlantısı">
+<b>İstemci</b><i></i><span>TLS 1.3</span><i></i><b>Sunucu</b>
+</div>
+</div>
+<aside><b>Prototip</b> · Bağımsız güvenlik incelemesi bekleniyor. Örnekleri yerel deneme için kullan. Üretime alma.</aside>
+<section id="kurulum">
+<h2>Gereksinimler</h2>
+<p>Bu kılavuz Linux üzerinde Bash ve projenin yerel bir kopyasını kullanır. İlk terminalde <code>go.mod</code> dosyasının bulunduğu depo köküne geç. Modül adı şimdilik <code>eaystcp</code>.</p>
+<pre><code>go version
+go env CGO_ENABLED
+cc --version
+pkg-config --modversion openssl
+openssl list -tls-groups | grep SecP384r1MLKEM1024</code></pre>
+<p>Go 1.27, cgo değeri <code>1</code>, C derleyicisi, pkg-config ve bu grubu destekleyen OpenSSL geliştirme dosyaları gerekir. Test ortamında Go 1.27.5 ve OpenSSL 4.1.1 kullanıldı. İstemci örneği derlenirken de OpenSSL gerekir.</p>
+</section>
+<section id="deneme">
+<h2>İlk bağlantı</h2>
+<h3>Bir günlük deneme sertifikası üret</h3>
+<p>Özel anahtar ve çalıştırılabilir dosyalar geçici dizinde kalır. Komutları aynı terminalde sırayla çalıştır. Yalnızca tüm komutlar başarılıysa devam et.</p>
+<div class="label">Terminal 1 · Depo kökü</div>
+<pre><code>demo=$(mktemp -d) &amp;&amp;
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \
+  -subj /CN=localhost -addext 'subjectAltName=IP:127.0.0.1' -days 1 \
+  -keyout "$demo/key.pem" -out "$demo/cert.pem" &amp;&amp;
+go build -buildvcs=false -o "$demo/server" ./examples/server &amp;&amp;
+go build -buildvcs=false -o "$demo/client" ./examples/client &amp;&amp;
+go build -buildvcs=false -o "$demo/messages" ./examples/messages &amp;&amp;
+printf 'cd "%s"\n' "$demo" &amp;&amp;
+cd "$demo" &amp;&amp; ./server</code></pre>
+<p>Sunucu <code>127.0.0.1:8443</code> adresinde sessizce bekler. Yazdırılan <code>cd</code> komutunu ikinci terminale kopyalayıp çalıştır. Ardından istemciyi başlat.</p>
+<div class="label">Terminal 2 · Geçici dizin</div>
+<pre><code>./client</code></pre>
+<p class="success">Beklenen çıktı &nbsp; <samp>Merhaba EaysTcp!</samp></p>
+<p>Sunucuyu ilk terminalde <kbd>Ctrl</kbd> + <kbd>C</kbd> ile durdur. Mesaj örneği için iki terminali de aynı dizinde bırak. <code>key.pem</code> yalnızca sunucuya aittir. Anahtarı depoya veya yayın klasörüne koyma.</p>
+</section>
+<section id="akis">
+<h2>Ham akış</h2>
+<p><code>Listen</code> sertifikayı ve anahtarı yükler. <code>Accept</code> başarılı TLS görüşmesinden sonra bir <code>net.Conn</code> verir. Sunucu okuduğunu geri yazar. İstemci beklediği bayt sayısını bildiği için <code>io.ReadFull</code> kullanır. Tek bir TCP okuması eksik veri döndürebilir.</p>
+<details><summary>Sunucu · examples/server/main.go</summary><pre><code>{{.server}}</code></pre></details>
+<details><summary>İstemci · examples/client/main.go</summary><pre><code>{{.client}}</code></pre></details>
+<h3>Güveni nasıl seçersin?</h3>
+<p><code>eaystcp.DialContext</code> sistem kökleriyle sunucunun sertifikasını ve hedef adını doğrular. Örnekteki <code>Client{Roots: roots}</code> yalnızca yeni havuza eklenen sertifikaya güvenir. Sistem köklerini de korumak için havuzu <code>x509.SystemCertPool()</code> ile başlat ve hatayı kontrol et.</p>
+<p>İki uç TLS 1.3, <code>SecP384r1MLKEM1024</code> ve <code>TLS_AES_256_GCM_SHA384</code> ister. Sunucu istemci kimliğini doğrulamaz. Erişim denetimini uygulamada yap. Bağlantı kurulduktan sonra okuma ve yazma sürelerini <code>SetDeadline</code> ile ayarla.</p>
+</section>
+<section id="mesaj">
+<h2>Mesaj ve Ping</h2>
+<p>Mesaj sınırları gerekiyorsa iki uçta da mesaj modunu kullan. İlk sunucuyu durdurduktan sonra geçici dizinde aşağıdaki komutları ayrı terminallerde sırayla çalıştır.</p>
+<div class="label">Terminal 1</div><pre><code>./messages -server</code></pre>
+<div class="label">Terminal 2</div><pre><code>./messages</code></pre>
+<p>İstemci <code>Ping</code> ile yanıtı kontrol eder, ardından <code>Send</code> ve <code>Receive</code> ile bir mesaj alışverişi yapar. Yine <samp>Merhaba EaysTcp!</samp> görürsün. Bu kez iki program da kendiliğinden kapanır.</p>
+<details><summary>İki uç · examples/messages/main.go</summary><pre><code>{{.messages}}</code></pre></details>
+<p><code>EnablePing</code> varsayılan olarak kapalıdır. İki uçta da açıldığında her yönde saniyede bir istek gönderebilirsin. Aynı anda tek yanıt beklenebilir. <code>Ping</code> periyodik çalışmaz. Gelen mesajları düzenli olarak <code>Receive</code> ile tüket. Teslim edilmeyen mesajlar PONG işlemesini de bekletir.</p>
+<p>Veri çerçevesi bir tür baytı ve dört baytlık big-endian gövde uzunluğu ile başlar. Boş mesaj geçerlidir. Ham akış ve mesaj modları otomatik geçiş yapmaz.</p>
+</section>
+<section id="sinirlar">
+<h2>Sınırlar ve kapanış</h2>
+<p>Sıfır değerler aşağıdaki varsayılanları seçer. Örnekteki mesaj sınırı ise 4 KiB ve zaman aşımı 10 saniyedir.</p>
+<dl>
+<dt>MaxConnections</dt><dd>Bekleyenler dahil 256 bağlantı. Kapasite dolunca yeni bağlantı kapanır.</dd>
+<dt>MaxHandshakes</dt><dd>Aynı anda 16 el sıkışması veya teslim bekleyen oturum.</dd>
+<dt>HandshakeTimeout</dt><dd>Sunucuda TLS ve Accept için toplam 10 saniye.</dd>
+<dt>MaxBytes</dt><dd>Mesaj başına 1 MiB, en fazla 16 MiB. Dinleyicinin ortak gövde bütçesi 64 MiB.</dd>
+<dt>Timeout</dt><dd>Çerçeve başına 30 saniye. Ping modunda boşta geçen okuma süresi de sayılır.</dd>
+</dl>
+<p>Her bağlantıyı kullandıktan sonra kapat. Dinleyicide <code>Close()</code> yeni kabulleri durdurur. <code>Shutdown(ctx)</code> çalışanları ve etkin bağlantıları bekler. Süre dolarsa kalan bağlantıları kapatır ve bağlam hatası verir. Temizlik için yeni bir bağlamla tekrar çağırabilirsin.</p>
+<p><code>listener.Stats()</code> içindeki <code>HandshakeErrors</code> TLS hatalarını, <code>AcceptTimeouts</code> ise TLS tamamlandığı halde süresinde teslim alınmayan oturumları sayar.</p>
+</section>
+<section id="test">
+<h2>Test ve performans</h2>
+<p>Depo kökünde çalıştır. Testler geçici port ve kendi sertifikalarını kullanır. <code>EAYSTCP_REQUIRE_TCP=1</code> soket açılamadığında testin atlanmasını engeller.</p>
+<pre><code>EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 -v -run '^TestTCP' .
+EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' \
+  -bench '^BenchmarkTCP' -benchmem -benchtime=1s -count=3 -timeout 90s .</code></pre>
+<p><code>connections/s</code> TCP kurulumu, TLS görüşmesi, kabul ve kapatmayı kapsar. <code>MB/s</code> açık bağlantıda 32 KiB yazma hızıdır. Bunlar aynı makinedeki ölçümlerdir. <code>B/op</code> Go tahsislerini gösterir, OpenSSL belleğini kapsamaz.</p>
+<details><summary>Linux · 10 dakikalık bağlantı testi</summary>
+<p>Her oturumda 32 KiB mesajı geri alıp doğrulamak için depo kökünde çalıştır. Test yalnızca yerel makinede geçici bir port kullanır.</p>
+<pre><code>EAYSTCP_REQUIRE_TCP=1 EAYSTCP_SOAK=10m go test -buildvcs=false \
+  -count=1 -v -timeout 12m -run '^TestTCPSoak$' .</code></pre>
+<p><code>baseline</code> ile <code>idle</code> satırlarında süreç belleğini (rssKiB), Go belleğini (heapKiB) ve açık dosya tanıtıcılarını (fds) karşılaştır. <code>shutdown</code> kapanış sonrasını gösterir.</p></details>
+<details><summary>Linux · Üç tur yük ve dinlenme</summary>
+<p>Aynı dinleyicide üç dakika yük ve on saniye dinlenmeyi üç kez tekrarla.</p>
+<pre><code>EAYSTCP_REQUIRE_TCP=1 EAYSTCP_SOAK=3m EAYSTCP_SOAK_CYCLES=3 \
+  go test -buildvcs=false -count=1 -v -timeout 12m -run '^TestTCPSoak$' .</code></pre>
+<p>Her turda <code>loadEnd</code> son mesajdan sonra, <code>idle</code> dinlenme ve Go çöp toplama sonrasında ölçülür. Turların <code>idle</code> değerlerini karşılaştır. glibc sayaçları OpenSSL dışındaki tahsisleri de kapsar. Destek yoksa -1 görünür.</p></details>
+</section>
+<section id="sorunlar">
+<h2>Sorun giderme</h2>
+<details><summary>connection refused veya address already in use</summary><p>İlk terminalde doğru sunucunun çalıştığını kontrol et. İki örnek de 8443 portunu kullanır. Yeni sunucuyu açmadan önce eski örneği durdur.</p></details>
+<details><summary>x509 sertifika hatası</summary><p>İki terminalde de aynı deneme dizinini kullan. Hedef IP 127.0.0.1 olmalı. Bir gün dolduysa yeni bir dizinde sertifikayı tekrar üret ve sunucuyu yeniden başlat.</p></details>
+<details><summary>OpenSSL bulunamıyor veya ErrProfile</summary><p>Derleme hatasında pkg-config ve OpenSSL geliştirme dosyalarını kontrol et. Profil uyuşmazlığında iki uçtaki TLS ayarlarını karşılaştır. Sunucunun yüklediği sürümü <code>eaystcp.OpenSSLVersion()</code> ile öğrenebilirsin.</p></details>
+<details><summary>ErrMessage veya ErrCapacity</summary><p>Gönderim öncesi reddedilen mesajı küçült veya kuyruğun boşalmasını bekle. Geçersiz gelen çerçevede bağlantı kapanır. Yeni bir bağlantı kur. Hataları <code>errors.Is</code> ile karşılaştır.</p></details>
+<details><summary>ErrPingBusy veya ErrPingDisabled</summary><p>Önceki yanıtı ve bir saniyelik aralığı bekle. Ping kapalıysa her iki uçta <code>EnablePing: true</code> seçerek yeniden bağlan.</p></details>
+<details><summary>socket: operation not permitted</summary><p>Çalışma ortamı soket açılmasını engelliyor. Yerel TCP bağlantılarına izin veren bir terminal veya CI ortamı kullan.</p></details>
+</section>
+<footer>EaysTcp · Go kullanım kılavuzu <a href="#ust">Başa dön ↑</a></footer>
+</main></div>
+</body></html>
