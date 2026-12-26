@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/hackpatato/EaysTcpLib"
+	"github.com/hackpatato/EasyTcpLib"
 )
 
 func main() {
@@ -21,7 +21,7 @@ func main() {
 	if !roots.AppendCertsFromPEM(cert) {
 		log.Fatal("invalid certificate")
 	}
-	client := eaystcp.Client{Roots: roots}
+	client := easytcp.Client{Roots: roots}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	conn, err := client.DialContext(ctx, "127.0.0.1:8443")
@@ -33,7 +33,7 @@ func main() {
 		log.Print(err)
 		return
 	}
-	msg := []byte("Merhaba EaysTcp!")
+	msg := []byte("Merhaba EasyTcp!")
 	if _, err := conn.Write(msg); err != nil {
 		log.Print(err)
 		return

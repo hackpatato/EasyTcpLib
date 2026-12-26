@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"context"
@@ -18,8 +18,8 @@ const (
 )
 
 var (
-	ErrPingDisabled = errors.New("eaystcp: ping disabled")
-	ErrPingBusy     = errors.New("eaystcp: ping pending or rate limited")
+	ErrPingDisabled = errors.New("easytcp: ping disabled")
+	ErrPingBusy     = errors.New("easytcp: ping pending or rate limited")
 )
 
 type controls struct {

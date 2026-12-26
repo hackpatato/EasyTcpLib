@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"context"
@@ -105,7 +105,7 @@ func loopbackListener(t testing.TB, timeout time.Duration) (*Listener, Client) {
 	cert, key, client := identity(t, time.Now().Add(time.Hour))
 	l, err := Listen("127.0.0.1:0", cert, key)
 	if err != nil {
-		if (errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES)) && os.Getenv("EAYSTCP_REQUIRE_TCP") != "1" {
+		if (errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES)) && os.Getenv("EASYTCP_REQUIRE_TCP") != "1" {
 			t.Skip(err)
 		}
 		t.Fatal(err)

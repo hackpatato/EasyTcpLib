@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackpatato/EaysTcpLib"
-	"github.com/hackpatato/EaysTcpLib/examples/internal/demo"
+	"github.com/hackpatato/EasyTcpLib"
+	"github.com/hackpatato/EasyTcpLib/examples/internal/demo"
 )
 
-var config = eaystcp.MessageConfig{MaxBytes: 128, Timeout: 10 * time.Second}
+var config = easytcp.MessageConfig{MaxBytes: 128, Timeout: 10 * time.Second}
 
 func main() {
 	server := flag.Bool("server", false, "serve one request per connection until Ctrl+C")
@@ -51,7 +51,7 @@ func request(addr, expr string) (string, error) {
 }
 
 func serve(addr string) error {
-	l, err := eaystcp.Listen(addr, "cert.pem", "key.pem")
+	l, err := easytcp.Listen(addr, "cert.pem", "key.pem")
 	if err != nil {
 		return err
 	}
@@ -69,7 +69,7 @@ func serve(addr string) error {
 	}
 }
 
-func handle(c *eaystcp.MessageConn) error {
+func handle(c *easytcp.MessageConn) error {
 	defer c.Close()
 	msg, err := c.Receive()
 	if err != nil {

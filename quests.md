@@ -1,10 +1,10 @@
-# EaysTcp görev planı
+# EasyTcp görev planı
 
 ## English overview
 
 The [English guide](docs/index.html) includes the public API, direct chat and a TCP calculator. See [verification results](REPORT.md) for local evidence. The four open release tasks are minimum Go version validation, Linux/macOS/Windows CI results, CI vulnerability checks including separate OpenSSL review, and an independent security assessment. The detailed checklist below tracks each item in Turkish.
 
-EaysTcp, Go uygulamalarında güvenli TCP bağlantıları kurmayı ve yönetmeyi kolaylaştırır. Geliştirici sunucu kimliğini ve güven kaynağını belirtir. TLS uygulaması anahtar anlaşmasını, şifrelemeyi ve bütünlük denetimini yürütür.
+EasyTcp, Go uygulamalarında güvenli TCP bağlantıları kurmayı ve yönetmeyi kolaylaştırır. Geliştirici sunucu kimliğini ve güven kaynağını belirtir. TLS uygulaması anahtar anlaşmasını, şifrelemeyi ve bütünlük denetimini yürütür.
 
 İlk sürümde önce 1. bölümdeki uyumluluk denemesini tamamla. Ham akış API’si tek başına kullanılabilsin. Mesajlaşma veya canlılık kontrolü eklenirse ilgili güvenlik testleri de aynı sürümde geçsin. Her görevi doğrulama sonucu veya test bağlantısıyla kapat.
 

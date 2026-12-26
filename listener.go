@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"context"
@@ -23,7 +23,7 @@ func Listen(address, certFile, keyFile string) (*Listener, error) {
 
 func (s Server) Listen(address, certFile, keyFile string) (*Listener, error) {
 	if s.MaxConnections < 0 || s.MaxHandshakes < 0 || s.HandshakeTimeout < 0 {
-		return nil, errors.New("eaystcp: invalid server limits")
+		return nil, errors.New("easytcp: invalid server limits")
 	}
 	ctx, err := loadContext(certFile, keyFile)
 	if err != nil {

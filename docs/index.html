@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Learn TLS streams and messages in Go with direct chat and a TCP calculator.">
-<title>EaysTcp · Go developer guide</title>
+<title>EasyTcp · Go developer guide</title>
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="tr" href="tr.html">
 <link rel="icon" href="mark.svg">
@@ -15,7 +15,7 @@
 <a class="skip" href="#icerik">Skip to content</a>
 <header>
 <div class="wrap bar">
-<a class="brand" href="#ust"><img src="mark.svg" width="34" height="34" alt="">EaysTcp</a>
+<a class="brand" href="#ust"><img src="mark.svg" width="34" height="34" alt="">EasyTcp</a>
 <div class="links">
 <a href="#kurulum">Documentation</a>
 <a href="#chat">Examples</a>
@@ -38,11 +38,11 @@ aria-label="Search"><button value="cancel">Esc</button></form>
 <div class="wrap hero">
 <div class="intro">
 <div class="eyebrow"><i></i>Go networking library</div>
-<h1>EaysTcp</h1>
+<h1>EasyTcp</h1>
 <p>Build encrypted TCP connections in Go. Stream bytes, exchange messages and check peer availability with TLS 1.3.</p>
 <div class="actions">
 <a class="start" href="#kurulum">Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-<a class="repo" href="https://github.com/hackpatato/EaysTcpLib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>GitHub</a>
+<a class="repo" href="https://github.com/hackpatato/EasyTcpLib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>GitHub</a>
 </div>
 <div class="tags"><span>Go 1.27</span><span>OpenSSL</span><span>Prototype</span></div>
 </div>
@@ -89,8 +89,8 @@ aria-label="Search"><button value="cancel">Esc</button></form>
 <section id="kurulum">
 <h2>Quick start</h2>
 <p>Clone the repository in Bash on Linux. If you already have a copy, start in the directory containing go.mod.</p>
-<div class="label">Bash</div><pre><code>git clone https://github.com/hackpatato/EaysTcpLib.git
-cd EaysTcpLib</code></pre>
+<div class="label">Bash</div><pre><code>git clone https://github.com/hackpatato/EasyTcpLib.git
+cd EasyTcpLib</code></pre>
 <aside><b>Prototype</b> · Use local test data only. Independent security review is pending. Keep this out of production.</aside>
 <h3>Check prerequisites</h3>
 <pre><code>go version
@@ -99,8 +99,8 @@ cc --version
 pkg-config --modversion openssl
 openssl list -tls-groups | grep SecP384r1MLKEM1024</code></pre>
 <p>Both ends need Go 1.27, cgo enabled (1), a C compiler, pkg-config and OpenSSL development files supporting the group above. Tested with Go 1.27.5 and OpenSSL 4.1.1.</p>
-<p>In another Go module, after publication, fetch the library with <code>go get github.com/hackpatato/EaysTcpLib</code>. The package name is <code>eaystcp</code>.</p>
-<pre><code>import "github.com/hackpatato/EaysTcpLib"</code></pre>
+<p>In another Go module, after publication, fetch the library with <code>go get github.com/hackpatato/EasyTcpLib</code>. The package name is <code>easytcp</code>.</p>
+<pre><code>import "github.com/hackpatato/EasyTcpLib"</code></pre>
 </section>
 <section id="deneme">
 <h2>Make your first connection</h2>
@@ -115,7 +115,7 @@ printf 'cd "%s"\n' "$demo" &amp;&amp;
 cd "$demo" &amp;&amp; ./server</code></pre>
 <p>The server waits silently on 127.0.0.1:8443. Run the printed cd command in terminal 2, then run the client.</p>
 <div class="label">Terminal 2</div><pre><code>./client</code></pre>
-<p class="success">Expected output &nbsp; <samp>Merhaba EaysTcp!</samp></p>
+<p class="success">Expected output &nbsp; <samp>Merhaba EasyTcp!</samp></p>
 <p>Stop the server with Ctrl&#43;C. Keep both terminals in this temporary directory for all tutorials. Only the listening side needs key.pem. Never publish it. Share only cert.pem through a trusted channel.</p>
 </section>
 <section id="akis">
@@ -129,11 +129,11 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="str">&#34;net&#34;</span>
 	<span class="str">&#34;time&#34;</span>
 
-	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EasyTcpLib&#34;</span>
 )
 
 <span class="kw">func</span> <span class="fn">main</span>() {
-	l, err := eaystcp.<span class="fn">Listen</span>(<span class="str">&#34;127.0.0.1:8443&#34;</span>, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
+	l, err := easytcp.<span class="fn">Listen</span>(<span class="str">&#34;127.0.0.1:8443&#34;</span>, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
 	<span class="kw">if</span> err != nil {
 		log.<span class="fn">Fatal</span>(err)
 	}
@@ -168,7 +168,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="str">&#34;os&#34;</span>
 	<span class="str">&#34;time&#34;</span>
 
-	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EasyTcpLib&#34;</span>
 )
 
 <span class="kw">func</span> <span class="fn">main</span>() {
@@ -180,7 +180,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="kw">if</span> !roots.<span class="fn">AppendCertsFromPEM</span>(cert) {
 		log.<span class="fn">Fatal</span>(<span class="str">&#34;invalid certificate&#34;</span>)
 	}
-	client := eaystcp.Client{Roots: roots}
+	client := easytcp.Client{Roots: roots}
 	ctx, cancel := context.<span class="fn">WithTimeout</span>(context.<span class="fn">Background</span>(), <span class="num">5</span>*time.Second)
 	<span class="kw">defer</span> <span class="fn">cancel</span>()
 	conn, err := client.<span class="fn">DialContext</span>(ctx, <span class="str">&#34;127.0.0.1:8443&#34;</span>)
@@ -192,7 +192,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 		log.<span class="fn">Print</span>(err)
 		<span class="kw">return</span>
 	}
-	msg := []<span class="fn">byte</span>(<span class="str">&#34;Merhaba EaysTcp!&#34;</span>)
+	msg := []<span class="fn">byte</span>(<span class="str">&#34;Merhaba EasyTcp!&#34;</span>)
 	<span class="kw">if</span> _, err := conn.<span class="fn">Write</span>(msg); err != nil {
 		log.<span class="fn">Print</span>(err)
 		<span class="kw">return</span>
@@ -214,7 +214,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <p>Use message mode on both ends. Start terminal 2 promptly after terminal 1. Both programs exit after one exchange.</p>
 <div class="label">Terminal 1</div><pre><code>./messages -server</code></pre>
 <div class="label">Terminal 2</div><pre><code>./messages</code></pre>
-<p>Ping checks that the peer responds. Send writes a message and Receive returns the echo · <samp>Merhaba EaysTcp!</samp></p>
+<p>Ping checks that the peer responds. Send writes a message and Receive returns the echo · <samp>Merhaba EasyTcp!</samp></p>
 <details><summary>examples/messages/main.go</summary><pre><code><span class="comment">// Run once with -server and once without, from the demo directory.</span>
 <span class="kw">package</span> main
 
@@ -227,7 +227,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="str">&#34;os&#34;</span>
 	<span class="str">&#34;time&#34;</span>
 
-	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EasyTcpLib&#34;</span>
 )
 
 <span class="kw">const</span> address = <span class="str">&#34;127.0.0.1:8443&#34;</span>
@@ -235,7 +235,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <span class="kw">func</span> <span class="fn">main</span>() {
 	server := flag.<span class="fn">Bool</span>(<span class="str">&#34;server&#34;</span>, false, <span class="str">&#34;echo one message&#34;</span>)
 	flag.<span class="fn">Parse</span>()
-	cfg := eaystcp.MessageConfig{
+	cfg := easytcp.MessageConfig{
 		EnablePing: true,
 		MaxBytes:   <span class="num">4096</span>,
 		Timeout:    <span class="num">10</span> * time.Second,
@@ -251,8 +251,8 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	}
 }
 
-<span class="kw">func</span> <span class="fn">serve</span>(cfg eaystcp.MessageConfig) error {
-	l, err := eaystcp.<span class="fn">Listen</span>(address, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
+<span class="kw">func</span> <span class="fn">serve</span>(cfg easytcp.MessageConfig) error {
+	l, err := easytcp.<span class="fn">Listen</span>(address, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
 	<span class="kw">if</span> err != nil {
 		<span class="kw">return</span> err
 	}
@@ -269,7 +269,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="kw">return</span> c.<span class="fn">Send</span>(msg)
 }
 
-<span class="kw">func</span> <span class="fn">call</span>(cfg eaystcp.MessageConfig) error {
+<span class="kw">func</span> <span class="fn">call</span>(cfg easytcp.MessageConfig) error {
 	pem, err := os.<span class="fn">ReadFile</span>(<span class="str">&#34;cert.pem&#34;</span>)
 	<span class="kw">if</span> err != nil {
 		<span class="kw">return</span> err
@@ -278,7 +278,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="kw">if</span> !roots.<span class="fn">AppendCertsFromPEM</span>(pem) {
 		<span class="kw">return</span> fmt.<span class="fn">Errorf</span>(<span class="str">&#34;invalid certificate&#34;</span>)
 	}
-	client := eaystcp.Client{Roots: roots}
+	client := easytcp.Client{Roots: roots}
 	ctx, cancel := context.<span class="fn">WithTimeout</span>(context.<span class="fn">Background</span>(), <span class="num">5</span>*time.Second)
 	<span class="kw">defer</span> <span class="fn">cancel</span>()
 	c, err := client.<span class="fn">DialMessages</span>(ctx, address, cfg)
@@ -289,7 +289,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="kw">if</span> err := c.<span class="fn">Ping</span>(ctx); err != nil {
 		<span class="kw">return</span> err
 	}
-	<span class="kw">if</span> err := c.<span class="fn">Send</span>([]<span class="fn">byte</span>(<span class="str">&#34;Merhaba EaysTcp!&#34;</span>)); err != nil {
+	<span class="kw">if</span> err := c.<span class="fn">Send</span>([]<span class="fn">byte</span>(<span class="str">&#34;Merhaba EasyTcp!&#34;</span>)); err != nil {
 		<span class="kw">return</span> err
 	}
 	reply, err := c.<span class="fn">Receive</span>()
@@ -328,8 +328,8 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="str">&#34;os&#34;</span>
 	<span class="str">&#34;time&#34;</span>
 
-	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
-	<span class="str">&#34;github.com/hackpatato/EaysTcpLib/examples/internal/demo&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EasyTcpLib&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EasyTcpLib/examples/internal/demo&#34;</span>
 )
 
 <span class="kw">const</span> maxLine = <span class="num">4096</span>
@@ -354,12 +354,12 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	}
 }
 
-<span class="kw">func</span> <span class="fn">connect</span>(address string, listen bool) (*eaystcp.MessageConn, error) {
-	cfg := eaystcp.MessageConfig{MaxBytes: maxLine, Timeout: <span class="num">5</span> * time.Minute}
+<span class="kw">func</span> <span class="fn">connect</span>(address string, listen bool) (*easytcp.MessageConn, error) {
+	cfg := easytcp.MessageConfig{MaxBytes: maxLine, Timeout: <span class="num">5</span> * time.Minute}
 	<span class="kw">if</span> !listen {
 		<span class="kw">return</span> demo.<span class="fn">Dial</span>(address, cfg)
 	}
-	l, err := eaystcp.<span class="fn">Listen</span>(address, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
+	l, err := easytcp.<span class="fn">Listen</span>(address, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
 	<span class="kw">if</span> err != nil {
 		<span class="kw">return</span> nil, err
 	}
@@ -417,11 +417,11 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="str">&#34;os&#34;</span>
 	<span class="str">&#34;time&#34;</span>
 
-	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EasyTcpLib&#34;</span>
 )
 
 <span class="comment">// Dial trusts only the public certificate copied from the listening peer.</span>
-<span class="kw">func</span> <span class="fn">Dial</span>(address string, cfg eaystcp.MessageConfig) (*eaystcp.MessageConn, error) {
+<span class="kw">func</span> <span class="fn">Dial</span>(address string, cfg easytcp.MessageConfig) (*easytcp.MessageConn, error) {
 	pem, err := os.<span class="fn">ReadFile</span>(<span class="str">&#34;cert.pem&#34;</span>)
 	<span class="kw">if</span> err != nil {
 		<span class="kw">return</span> nil, err
@@ -432,7 +432,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	}
 	ctx, cancel := context.<span class="fn">WithTimeout</span>(context.<span class="fn">Background</span>(), <span class="num">5</span>*time.Second)
 	<span class="kw">defer</span> <span class="fn">cancel</span>()
-	<span class="kw">return</span> (eaystcp.Client{Roots: roots}).<span class="fn">DialMessages</span>(ctx, address, cfg)
+	<span class="kw">return</span> (easytcp.Client{Roots: roots}).<span class="fn">DialMessages</span>(ctx, address, cfg)
 }
 </code></pre></details>
 </section>
@@ -460,11 +460,11 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	<span class="str">&#34;strings&#34;</span>
 	<span class="str">&#34;time&#34;</span>
 
-	<span class="str">&#34;github.com/hackpatato/EaysTcpLib&#34;</span>
-	<span class="str">&#34;github.com/hackpatato/EaysTcpLib/examples/internal/demo&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EasyTcpLib&#34;</span>
+	<span class="str">&#34;github.com/hackpatato/EasyTcpLib/examples/internal/demo&#34;</span>
 )
 
-<span class="kw">var</span> config = eaystcp.MessageConfig{MaxBytes: <span class="num">128</span>, Timeout: <span class="num">10</span> * time.Second}
+<span class="kw">var</span> config = easytcp.MessageConfig{MaxBytes: <span class="num">128</span>, Timeout: <span class="num">10</span> * time.Second}
 
 <span class="kw">func</span> <span class="fn">main</span>() {
 	server := flag.<span class="fn">Bool</span>(<span class="str">&#34;server&#34;</span>, false, <span class="str">&#34;serve one request per connection until Ctrl+C&#34;</span>)
@@ -501,7 +501,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 }
 
 <span class="kw">func</span> <span class="fn">serve</span>(addr string) error {
-	l, err := eaystcp.<span class="fn">Listen</span>(addr, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
+	l, err := easytcp.<span class="fn">Listen</span>(addr, <span class="str">&#34;cert.pem&#34;</span>, <span class="str">&#34;key.pem&#34;</span>)
 	<span class="kw">if</span> err != nil {
 		<span class="kw">return</span> err
 	}
@@ -519,7 +519,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 	}
 }
 
-<span class="kw">func</span> <span class="fn">handle</span>(c *eaystcp.MessageConn) error {
+<span class="kw">func</span> <span class="fn">handle</span>(c *easytcp.MessageConn) error {
 	<span class="kw">defer</span> c.<span class="fn">Close</span>()
 	msg, err := c.<span class="fn">Receive</span>()
 	<span class="kw">if</span> err != nil {
@@ -569,11 +569,11 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <p>Each row shows a call. Check the returned error before using a connection or reply. Expand the source in the tutorials for complete programs.</p>
 <h3>Connect and listen</h3>
 <dl>
-<dt>eaystcp.Listen(addr, cert, key)</dt><dd>Load PEM file paths and start a TCP listener with default limits.</dd>
+<dt>easytcp.Listen(addr, cert, key)</dt><dd>Load PEM file paths and start a TCP listener with default limits.</dd>
 <dt>server.Listen(addr, cert, key)</dt><dd>Apply limits from your Server. Use port 0 for an OS-assigned port.</dd>
 <dt>l.Addr()</dt><dd>Read the bound net.Addr. Use l.Addr().String() to get the address and port.</dd>
 <dt>l.Accept()</dt><dd>Wait for a TLS stream. The caller owns the returned net.Conn and must close it.</dd>
-<dt>eaystcp.DialContext(ctx, addr)</dt><dd>Connect with system trust. The context covers TCP setup and the handshake.</dd>
+<dt>easytcp.DialContext(ctx, addr)</dt><dd>Connect with system trust. The context covers TCP setup and the handshake.</dd>
 <dt>client.DialContext(ctx, addr)</dt><dd>Use Client.Roots to choose trust anchors. After connection, set I/O deadlines separately.</dd>
 </dl>
 <h3>Exchange frames</h3>
@@ -588,21 +588,21 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <h3>Inspect and stop</h3>
 <dl>
 <dt>l.Stats()</dt><dd>Take a snapshot of resource use and error counters.</dd>
-<dt>eaystcp.OpenSSLVersion()</dt><dd>Read the version loaded at runtime, useful for diagnostics.</dd>
+<dt>easytcp.OpenSSLVersion()</dt><dd>Read the version loaded at runtime, useful for diagnostics.</dd>
 <dt>l.Close()</dt><dd>Stop accepting and wake blocked Accept calls. Delivered streams stay open.</dd>
 <dt>l.Shutdown(ctx)</dt><dd>Stop acceptance and wait for workers and active streams. Expiry forces remaining streams closed and returns the context error. Retry with a new context to await cleanup.</dd>
 </dl>
 <h3>Try the system trust store</h3>
-<p>For a host with a system-trusted certificate use the function below. For the local self-signed certificate use the client example instead. Import context, net and the EaysTcp module.</p>
+<p>For a host with a system-trusted certificate use the function below. For the local self-signed certificate use the client example instead. Import context, net and the EasyTcp module.</p>
 <pre><code>func openStream(ctx context.Context, addr string) (net.Conn, error) {
-    return eaystcp.DialContext(ctx, addr)
+    return easytcp.DialContext(ctx, addr)
 }</code></pre>
 </section>
 <section id="sinirlar">
 <h2>Limits and metrics</h2>
-<p>Zero values select defaults. This Go function sets tighter limits and prints the actual port. Call it with the demo PEM paths. The two functions below use context, fmt, time and the EaysTcp module.</p>
-<pre><code>func start(cert, key string) (*eaystcp.Listener, error) {
-    server := eaystcp.Server{
+<p>Zero values select defaults. This Go function sets tighter limits and prints the actual port. Call it with the demo PEM paths. The two functions below use context, fmt, time and the EasyTcp module.</p>
+<pre><code>func start(cert, key string) (*easytcp.Listener, error) {
+    server := easytcp.Server{
         MaxConnections: 32, MaxHandshakes: 4,
         HandshakeTimeout: 5 * time.Second,
     }
@@ -610,7 +610,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
     if err != nil {
         return nil, err
     }
-    fmt.Println(l.Addr(), l.Stats(), eaystcp.OpenSSLVersion())
+    fmt.Println(l.Addr(), l.Stats(), easytcp.OpenSSLVersion())
     return l, nil
 }</code></pre>
 <dl>
@@ -622,7 +622,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 </dl>
 <p><code>Active</code> · <code>Pending</code> · <code>MessageBytes</code> — delivered connections, pending connections and reserved body bytes.</p>
 <p><code>Refused</code> · <code>HandshakeErrors</code> · <code>ProtocolErrors</code> · <code>AcceptTimeouts</code> — cumulative capacity rejections, handshake failures, protocol errors and sessions that completed TLS but missed delivery.</p>
-<pre><code>func stop(l *eaystcp.Listener) error {
+<pre><code>func stop(l *easytcp.Listener) error {
     ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
     defer cancel()
     return l.Shutdown(ctx)
@@ -631,21 +631,21 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <section id="test">
 <h2>Verify your build</h2>
 <p>From the repository root, require real loopback tests, then measure connection cycles and 32 KiB transfers. B/op measures Go allocations and excludes OpenSSL memory.</p>
-<pre><code>EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 ./...
-EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' \
+<pre><code>EASYTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 ./...
+EASYTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' \
   -bench '^BenchmarkTCP' -benchmem -benchtime=1s -count=3 -timeout 90s .</code></pre>
 <details><summary>Linux · 10 minutes of TCP load</summary>
 <p>Each session sends 32 KiB and checks the echo. Compare rssKiB, heapKiB and fds at baseline and idle.</p>
-<pre><code>EAYSTCP_REQUIRE_TCP=1 EAYSTCP_SOAK=10m go test -buildvcs=false \
+<pre><code>EASYTCP_REQUIRE_TCP=1 EASYTCP_SOAK=10m go test -buildvcs=false \
   -count=1 -v -timeout 12m -run '^TestTCPSoak$' .</code></pre></details>
 <details><summary>Linux · Three load and recovery cycles</summary>
 <p>Compare idle samples after each three-minute cycle, ten seconds of rest and garbage collection. glibc counters cover the whole process. Unsupported values show -1.</p>
-<pre><code>EAYSTCP_REQUIRE_TCP=1 EAYSTCP_SOAK=3m EAYSTCP_SOAK_CYCLES=3 \
+<pre><code>EASYTCP_REQUIRE_TCP=1 EASYTCP_SOAK=3m EASYTCP_SOAK_CYCLES=3 \
   go test -buildvcs=false -count=1 -v -timeout 12m -run '^TestTCPSoak$' .</code></pre></details>
 </section>
 <section id="sorunlar">
 <h2>Troubleshooting</h2>
-<p>Match wrapped errors with errors.Is, for example <code>errors.Is(err, eaystcp.ErrCapacity)</code>.</p>
+<p>Match wrapped errors with errors.Is, for example <code>errors.Is(err, easytcp.ErrCapacity)</code>.</p>
 <details><summary>connection refused / address already in use</summary><p>Start the listener first. Stop the raw server before starting messages. Both use 8443. Chat uses 8444 and calculator uses 8445.</p></details>
 <details><summary>x509</summary><p>Check the target IP and trusted certificate. Renew the one-day certificate in a new directory and restart both ends.</p></details>
 <details><summary>OpenSSL / ErrProfile</summary><p>Check pkg-config, development headers and the required TLS profile on both ends. Verify the loaded version with OpenSSLVersion().</p></details>
@@ -654,6 +654,6 @@ EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' \
 <details><summary>io.ErrUnexpectedEOF / os.ErrDeadlineExceeded</summary><p>A frame ended early or a deadline expired. Discard partial data and reconnect in message mode. Check matching modes and idle time.</p></details>
 <details><summary>socket: operation not permitted</summary><p>Use a terminal or CI runner that permits loopback sockets.</p></details>
 </section>
-<footer>EaysTcp · Go <a href="#ust">Back to top ↑</a></footer>
+<footer>EasyTcp · Go <a href="#ust">Back to top ↑</a></footer>
 </article></div></main>
 </body></html>

@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"bytes"

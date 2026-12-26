@@ -4,7 +4,7 @@ permissions:
   contents: read
 env:
   CGO_ENABLED: '1'
-  EAYSTCP_REQUIRE_TCP: '1'
+  EASYTCP_REQUIRE_TCP: '1'
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -25,9 +25,9 @@ jobs:
             echo "TCP benchmark process $process"
             go test -run '^$' -bench '^BenchmarkTCP' -benchmem -benchtime=1s -count=3 -timeout 90s .
           done
-          EAYSTCP_SOAK=3s EAYSTCP_SOAK_CYCLES=3 go test -count=1 -timeout 60s -v -run '^TestTCPSoak$' .
+          EASYTCP_SOAK=3s EASYTCP_SOAK_CYCLES=3 go test -count=1 -timeout 60s -v -run '^TestTCPSoak$' .
           GOMAXPROCS=2 go test -count=1 -timeout 60s -memprofilerate=1 -v -run '^TestConnectionLifecycle$' .
-          EAYSTCP_EXTENDED=1 GOMAXPROCS=2 go test -count=1 -timeout 5m -memprofilerate=1 -v -run '^TestExtendedLifecycle$' .
+          EASYTCP_EXTENDED=1 GOMAXPROCS=2 go test -count=1 -timeout 5m -memprofilerate=1 -v -run '^TestExtendedLifecycle$' .
           go test -run '^$' -fuzz '^FuzzFrame$' -fuzztime 10s
           go test -run '^$' -fuzz '^FuzzControl$' -fuzztime 10s
           go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
@@ -36,7 +36,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           export PATH=/usr/local/go/bin:$PATH
-          EAYSTCP_SOAK=3m EAYSTCP_SOAK_CYCLES=3 go test -count=1 -timeout 12m -v -run '^TestTCPSoak$' .
+          EASYTCP_SOAK=3m EASYTCP_SOAK_CYCLES=3 go test -count=1 -timeout 12m -v -run '^TestTCPSoak$' .
   desktop:
     strategy:
       fail-fast: false

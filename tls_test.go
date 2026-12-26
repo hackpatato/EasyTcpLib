@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"bytes"
@@ -51,7 +51,7 @@ func identity(t testing.TB, expiry time.Time) (string, string, Client) {
 
 func exchange(t *testing.T, a, b net.Conn) {
 	t.Helper()
-	data := bytes.Repeat([]byte("eays"), 12000)
+	data := bytes.Repeat([]byte("easy"), 12000)
 	for range 2 {
 		done := make(chan error, 1)
 		go func(src net.Conn) { _, err := src.Write(data); done <- err }(a)

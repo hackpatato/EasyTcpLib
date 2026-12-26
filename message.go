@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"context"
@@ -13,8 +13,8 @@ import (
 )
 
 var (
-	ErrMessage  = errors.New("eaystcp: invalid message")
-	ErrCapacity = errors.New("eaystcp: message budget exhausted")
+	ErrMessage  = errors.New("easytcp: invalid message")
+	ErrCapacity = errors.New("easytcp: message budget exhausted")
 )
 
 // MessageConfig applies independently to each direction of a message stream.

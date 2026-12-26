@@ -1,5 +1,5 @@
-// Package eaystcp provides authenticated TLS streams over TCP.
-package eaystcp
+// Package easytcp provides authenticated TLS streams over TCP.
+package easytcp
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 
 const handshakeTimeout = 10 * time.Second
 
-var ErrProfile = errors.New("eaystcp: incompatible TLS profile")
+var ErrProfile = errors.New("easytcp: incompatible TLS profile")
 
 func checkProfile(s tls.ConnectionState) error {
 	if s.Version != tls.VersionTLS13 || s.CurveID != tls.SecP384r1MLKEM1024 || s.CipherSuite != tls.TLS_AES_256_GCM_SHA384 {

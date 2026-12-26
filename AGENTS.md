@@ -19,7 +19,7 @@ go test -buildvcs=false -race -count=1 -timeout 120s ./...
 gofmt -l *.go examples internal
 ```
 
-Follow [README.md](README.md#quick-start) to generate a temporary certificate and run the examples. Set `EAYSTCP_REQUIRE_TCP=1` to require loopback tests. See [REPORT.md](REPORT.md#genişletilmiş-kaynak-testi) for the optional extended test.
+Follow [README.md](README.md#quick-start) to generate a temporary certificate and run the examples. Set `EASYTCP_REQUIRE_TCP=1` to require loopback tests. See [REPORT.md](REPORT.md#genişletilmiş-kaynak-testi) for the optional extended test.
 
 ## Coding Style and Naming
 
@@ -39,6 +39,6 @@ In each pull request, explain the change, link any relevant issue, and list the 
 
 Önce [devir notlarını](HANDOFF.md) oku. Go paketi ve testleri depo kökünde, beş çalıştırılabilir program `examples` altında bulunur. Sohbet ve hesap makinesi sertifika yüklemek için `examples/internal/demo` paketini kullanır. [Yerel deneme](README.md#yerel-deneme) adımlarıyla başla. Kimlik dosyalarını depoya koyma.
 
-Go 1.27, cgo, C derleyicisi, pkg-config ve gerekli hibrit grubu destekleyen OpenSSL ile yukarıdaki komutları çalıştır. Yeni davranışları Go testleriyle, hata düzeltmelerini regresyon testleriyle doğrula. Ağ testleri için `127.0.0.1:0` ve geçici test kimliği için `identity` kullan. `EAYSTCP_REQUIRE_TCP=1` gerçek soket testlerini zorunlu tutar.
+Go 1.27, cgo, C derleyicisi, pkg-config ve gerekli hibrit grubu destekleyen OpenSSL ile yukarıdaki komutları çalıştır. Yeni davranışları Go testleriyle, hata düzeltmelerini regresyon testleriyle doğrula. Ağ testleri için `127.0.0.1:0` ve geçici test kimliği için `identity` kullan. `EASYTCP_REQUIRE_TCP=1` gerçek soket testlerini zorunlu tutar.
 
 TypeScript arayüzü değişirse `tsc -p internal/guide` ile `docs/guide.js` dosyasını üret. Örnekler veya kılavuz değişirse `go run -buildvcs=false ./internal/guide` ile iki HTML dosyasını üret. `go test -buildvcs=false ./internal/guide` ile güncelliği denetle. Önemli değişiklikleri devir notlarına ve test raporuna kaydet. Her commit tek değişikliğe odaklansın. Çekme isteğinde ilgili sorunu, test sonuçlarını ve yapılamayan kontrollerin nedenlerini belirt.

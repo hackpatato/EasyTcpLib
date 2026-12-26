@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 /*
 #cgo pkg-config: openssl
@@ -72,20 +72,20 @@ import (
 	"unsafe"
 )
 
-var errTLS = errors.New("eaystcp: TLS operation failed")
+var errTLS = errors.New("easytcp: TLS operation failed")
 
 type serverContext struct{ ptr *C.SSL_CTX }
 
 func loadContext(cert, key string) (*serverContext, error) {
 	if strings.ContainsRune(cert, 0) || strings.ContainsRune(key, 0) {
-		return nil, errors.New("eaystcp: invalid file name")
+		return nil, errors.New("easytcp: invalid file name")
 	}
 	a, b := C.CString(cert), C.CString(key)
 	defer C.free(unsafe.Pointer(a))
 	defer C.free(unsafe.Pointer(b))
 	p := C.server_ctx(a, b)
 	if p == nil {
-		return nil, errors.New("eaystcp: cannot configure TLS profile or load certificate/key")
+		return nil, errors.New("easytcp: cannot configure TLS profile or load certificate/key")
 	}
 	return &serverContext{p}, nil
 }

@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"bytes"
@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackpatato/EaysTcpLib/internal/soakmem"
+	"github.com/hackpatato/EasyTcpLib/internal/soakmem"
 )
 
 type soakPlan struct {
@@ -35,7 +35,7 @@ func newSoakPlan(load time.Duration, value string) (soakPlan, error) {
 	}
 	n, err := strconv.Atoi(value)
 	if err != nil || n < 1 || n > 10 {
-		return soakPlan{}, fmt.Errorf("EAYSTCP_SOAK_CYCLES must be between 1 and 10")
+		return soakPlan{}, fmt.Errorf("EASYTCP_SOAK_CYCLES must be between 1 and 10")
 	}
 	p.cycles = n
 	if n > 1 {
@@ -71,12 +71,12 @@ func TestSoakPlan(t *testing.T) {
 
 // TestTCPSoak is opt-in and uses only a local, OS-assigned port.
 func TestTCPSoak(t *testing.T) {
-	value := os.Getenv("EAYSTCP_SOAK")
+	value := os.Getenv("EASYTCP_SOAK")
 	if value == "" {
-		t.Skip("set EAYSTCP_SOAK to a duration between 1s and 30m")
+		t.Skip("set EASYTCP_SOAK to a duration between 1s and 30m")
 	}
 	duration := soakDuration(t, value)
-	plan, err := newSoakPlan(duration, os.Getenv("EAYSTCP_SOAK_CYCLES"))
+	plan, err := newSoakPlan(duration, os.Getenv("EASYTCP_SOAK_CYCLES"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,10 +98,10 @@ func soakDuration(t *testing.T, value string) time.Duration {
 // Exercise the same TLS, framing and resource checks without requiring sockets.
 func TestPipeSoak(t *testing.T) {
 	duration := 150 * time.Millisecond
-	if value := os.Getenv("EAYSTCP_PIPE_SOAK"); value != "" {
+	if value := os.Getenv("EASYTCP_PIPE_SOAK"); value != "" {
 		duration = soakDuration(t, value)
 	}
-	plan, err := newSoakPlan(duration, os.Getenv("EAYSTCP_SOAK_CYCLES"))
+	plan, err := newSoakPlan(duration, os.Getenv("EASYTCP_SOAK_CYCLES"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,8 +111,8 @@ func TestPipeSoak(t *testing.T) {
 // Fixed session counts allow comparisons across separate allocator settings.
 // This uses OS pipes only, without the TCP soak test's rate limiter.
 func TestPipeAllocationBatches(t *testing.T) {
-	if os.Getenv("EAYSTCP_ALLOC_BATCHES") != "1" {
-		t.Skip("set EAYSTCP_ALLOC_BATCHES=1 for 10800 TLS sessions")
+	if os.Getenv("EASYTCP_ALLOC_BATCHES") != "1" {
+		t.Skip("set EASYTCP_ALLOC_BATCHES=1 for 10800 TLS sessions")
 	}
 	runPipePlan(t, soakPlan{batchSize: 1200, cycles: 9, rest: time.Second})
 }
@@ -172,7 +172,7 @@ func sampleSoak(t *testing.T, l *Listener, phase string, cycle, sessions int) in
 
 func runSoak(t *testing.T, l *Listener, plan soakPlan, dial func(context.Context) (net.Conn, error)) {
 	t.Helper()
-	payload := bytes.Repeat([]byte("eays"), 8192)
+	payload := bytes.Repeat([]byte("easy"), 8192)
 	cfg := MessageConfig{MaxBytes: len(payload), Timeout: 5 * time.Second}
 	session := func(sample bool, cycle, completed int) {
 		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)

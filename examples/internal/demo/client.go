@@ -8,11 +8,11 @@ import (
 	"os"
 	"time"
 
-	"github.com/hackpatato/EaysTcpLib"
+	"github.com/hackpatato/EasyTcpLib"
 )
 
 // Dial trusts only the public certificate copied from the listening peer.
-func Dial(address string, cfg eaystcp.MessageConfig) (*eaystcp.MessageConn, error) {
+func Dial(address string, cfg easytcp.MessageConfig) (*easytcp.MessageConn, error) {
 	pem, err := os.ReadFile("cert.pem")
 	if err != nil {
 		return nil, err
@@ -23,5 +23,5 @@ func Dial(address string, cfg eaystcp.MessageConfig) (*eaystcp.MessageConn, erro
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	return (eaystcp.Client{Roots: roots}).DialMessages(ctx, address, cfg)
+	return (easytcp.Client{Roots: roots}).DialMessages(ctx, address, cfg)
 }

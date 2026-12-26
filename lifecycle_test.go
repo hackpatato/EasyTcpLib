@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"context"
@@ -43,8 +43,8 @@ func TestConnectionLifecycle(t *testing.T) {
 }
 
 func TestExtendedLifecycle(t *testing.T) {
-	if os.Getenv("EAYSTCP_EXTENDED") != "1" {
-		t.Skip("set EAYSTCP_EXTENDED=1 for 1000 connections and cancellations")
+	if os.Getenv("EASYTCP_EXTENDED") != "1" {
+		t.Skip("set EASYTCP_EXTENDED=1 for 1000 connections and cancellations")
 	}
 	if runtime.MemProfileRate != 1 {
 		t.Fatal("extended lifecycle tracking requires -memprofilerate=1")

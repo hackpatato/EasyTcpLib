@@ -1,4 +1,4 @@
-package eaystcp
+package easytcp
 
 import (
 	"context"
@@ -31,11 +31,11 @@ func (p pipeTransport) SetDeadline(d time.Time) error {
 }
 
 func TestProcessClient(t *testing.T) {
-	if os.Getenv("EAYSTCP_TEST_CHILD") != "1" {
+	if os.Getenv("EASYTCP_TEST_CHILD") != "1" {
 		return
 	}
 	roots := x509.NewCertPool()
-	pem, err := os.ReadFile(os.Getenv("EAYSTCP_TEST_CERT"))
+	pem, err := os.ReadFile(os.Getenv("EASYTCP_TEST_CERT"))
 	if err != nil || !roots.AppendCertsFromPEM(pem) {
 		t.Fatal("test roots")
 	}
@@ -65,7 +65,7 @@ func TestTwoProcesses(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestProcessClient$")
-	cmd.Env = append(os.Environ(), "EAYSTCP_TEST_CHILD=1", "EAYSTCP_TEST_CERT="+cert)
+	cmd.Env = append(os.Environ(), "EASYTCP_TEST_CHILD=1", "EASYTCP_TEST_CERT="+cert)
 	cmd.Stderr = os.Stderr
 	in, err := cmd.StdinPipe()
 	if err != nil {

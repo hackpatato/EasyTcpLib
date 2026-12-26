@@ -1,16 +1,16 @@
-# EaysTcp
+# EasyTcp
 
-[English](#english) · [Türkçe](#türkçe) · [Developer guide](https://hackpatato.github.io/EaysTcpLib/) · [Türkçe kılavuz](https://hackpatato.github.io/EaysTcpLib/tr.html) · [Apache License 2.0](LICENSE)
+[English](#english) · [Türkçe](#türkçe) · [Developer guide](https://hackpatato.github.io/EasyTcpLib/) · [Türkçe kılavuz](https://hackpatato.github.io/EasyTcpLib/tr.html) · [Apache License 2.0](LICENSE)
 
 ## English
 
-EaysTcp is a Go library for TCP connections over TLS 1.3. Use a standard `net.Conn` for byte streams or `Send` and `Receive` to exchange complete messages.
+EasyTcp is a Go library for TCP connections over TLS 1.3. Use a standard `net.Conn` for byte streams or `Send` and `Receive` to exchange complete messages.
 
 **Prototype.** The client verifies the server. Your app handles user authentication. Independent security review is pending, so keep it out of production.
 
 ### Quick start
 
-[Make your first connection →](https://hackpatato.github.io/EaysTcpLib/index.html#deneme)
+[Make your first connection →](https://hackpatato.github.io/EasyTcpLib/index.html#deneme)
 
 Try the [two-terminal demo](#demo) from the repository root on Linux. You’ll need Go 1.27, cgo, a C compiler, pkg-config and OpenSSL development files supporting `SecP384r1MLKEM1024`.
 
@@ -18,13 +18,13 @@ The setup builds the examples and creates a one-day certificate in a temporary d
 
 ## Türkçe
 
-EaysTcp, Go uygulamalarında TLS 1.3 üzerinden TCP bağlantısı kurmanı sağlar. Bayt akışı için `net.Conn`, mesajları tek parça hâlinde gönderip almak için `Send` ve `Receive` kullanabilirsin.
+EasyTcp, Go uygulamalarında TLS 1.3 üzerinden TCP bağlantısı kurmanı sağlar. Bayt akışı için `net.Conn`, mesajları tek parça hâlinde gönderip almak için `Send` ve `Receive` kullanabilirsin.
 
 **Prototip.** İstemci sunucunun kimliğini doğrular. Kullanıcıları doğrulamak uygulamanın sorumluluğunda. Bağımsız güvenlik incelemesi tamamlanana kadar üretimde kullanma.
 
 ### Yerel deneme
 
-[İlk bağlantını kur →](https://hackpatato.github.io/EaysTcpLib/tr.html#deneme)
+[İlk bağlantını kur →](https://hackpatato.github.io/EasyTcpLib/tr.html#deneme)
 
 Linux’ta iki terminal aç. İlk terminalde depo köküne geç. Go 1.27, cgo, C derleyicisi, pkg-config ve `SecP384r1MLKEM1024` destekli OpenSSL geliştirme dosyaları gerekiyor.
 
@@ -50,8 +50,8 @@ Pick a row and start terminal 1 first. / Bir satır seç ve önce ilk terminalde
 | --- | --- | --- | --- |
 | [Calculator · Hesap makinesi](examples/calculator/main.go) | `./calculator -server` | `./calculator 6 '*' 7` | `OK 42` |
 | [P2P chat · Sohbet](examples/chat/main.go) | `./chat -listen` | `./chat` | Enter ↵ · `/quit` |
-| [TCP echo · Ham akış](examples/server/main.go) | `./server` | [`./client`](examples/client/main.go) | `Merhaba EaysTcp!` |
-| [Ping · Mesaj](examples/messages/main.go) | `./messages -server` | `./messages` | `Merhaba EaysTcp!` |
+| [TCP echo · Ham akış](examples/server/main.go) | `./server` | [`./client`](examples/client/main.go) | `Merhaba EasyTcp!` |
+| [Ping · Mesaj](examples/messages/main.go) | `./messages -server` | `./messages` | `Merhaba EasyTcp!` |
 
 Stop the server with Ctrl+C before switching examples. / Örnek değiştirirken çalışan sunucuyu Ctrl+C ile durdur.
 

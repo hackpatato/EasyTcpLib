@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{t "Learn TLS streams and messages in Go with direct chat and a TCP calculator." "Doğrudan sohbet ve TCP hesap makinesi ile Go’da TLS akışlarını ve mesajlaşmayı öğren."}}">
-<title>EaysTcp · {{t "Go developer guide" "Go geliştirici kılavuzu"}}</title>
+<title>EasyTcp · {{t "Go developer guide" "Go geliştirici kılavuzu"}}</title>
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="tr" href="tr.html">
 <link rel="icon" href="mark.svg">
@@ -15,7 +15,7 @@
 <a class="skip" href="#icerik">{{t "Skip to content" "İçeriğe geç"}}</a>
 <header>
 <div class="wrap bar">
-<a class="brand" href="#ust"><img src="mark.svg" width="34" height="34" alt="">EaysTcp</a>
+<a class="brand" href="#ust"><img src="mark.svg" width="34" height="34" alt="">EasyTcp</a>
 <div class="links">
 <a href="#kurulum">{{t "Documentation" "Kılavuz"}}</a>
 <a href="#chat">{{t "Examples" "Örnekler"}}</a>
@@ -38,11 +38,11 @@ aria-label="{{t "Search" "Ara"}}"><button value="cancel">Esc</button></form>
 <div class="wrap hero">
 <div class="intro">
 <div class="eyebrow"><i></i>{{t "Go networking library" "Go ağ kütüphanesi"}}</div>
-<h1>EaysTcp</h1>
+<h1>EasyTcp</h1>
 <p>{{t "Build encrypted TCP connections in Go. Stream bytes, exchange messages and check peer availability with TLS 1.3." "Go ile şifreli TCP bağlantıları kur. TLS 1.3 üzerinden veri aktar, mesaj gönder ve bağlantıyı kontrol et."}}</p>
 <div class="actions">
 <a class="start" href="#kurulum">{{t "Get started" "Hemen başla"}} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-<a class="repo" href="https://github.com/hackpatato/EaysTcpLib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>GitHub</a>
+<a class="repo" href="https://github.com/hackpatato/EasyTcpLib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>GitHub</a>
 </div>
 <div class="tags"><span>Go 1.27</span><span>OpenSSL</span><span>{{t "Prototype" "Prototip"}}</span></div>
 </div>
@@ -73,8 +73,8 @@ aria-label="{{t "Search" "Ara"}}"><button value="cancel">Esc</button></form>
 <section id="kurulum">
 <h2>{{t "Quick start" "Hızlı başlangıç"}}</h2>
 <p>{{t "Clone the repository in Bash on Linux. If you already have a copy, start in the directory containing go.mod." "Linux üzerinde Bash ile depoyu indir. Yerel kopyan varsa go.mod dosyasının bulunduğu dizinden başla."}}</p>
-<div class="label">Bash</div><pre><code>git clone https://github.com/hackpatato/EaysTcpLib.git
-cd EaysTcpLib</code></pre>
+<div class="label">Bash</div><pre><code>git clone https://github.com/hackpatato/EasyTcpLib.git
+cd EasyTcpLib</code></pre>
 <aside><b>{{t "Prototype" "Prototip"}}</b> · {{t "Use local test data only. Independent security review is pending. Keep this out of production." "Yalnızca yerel test verileri kullan. Bağımsız güvenlik incelemesi bekleniyor. Üretimde kullanma."}}</aside>
 <h3>{{t "Check prerequisites" "Gereksinimleri kontrol et"}}</h3>
 <pre><code>go version
@@ -83,8 +83,8 @@ cc --version
 pkg-config --modversion openssl
 openssl list -tls-groups | grep SecP384r1MLKEM1024</code></pre>
 <p>{{t "Both ends need Go 1.27, cgo enabled (1), a C compiler, pkg-config and OpenSSL development files supporting the group above. Tested with Go 1.27.5 and OpenSSL 4.1.1." "İki uçta da Go 1.27, etkin cgo (1), C derleyicisi, pkg-config ve yukarıdaki grubu destekleyen OpenSSL geliştirme dosyaları gerekir. Go 1.27.5 ve OpenSSL 4.1.1 ile denendi."}}</p>
-<p>{{t "In another Go module, after publication, fetch the library with" "Yayınlandıktan sonra başka bir Go modülüne eklemek için"}} <code>go get github.com/hackpatato/EaysTcpLib</code>. {{t "The package name is" "Paket adı"}} <code>eaystcp</code>.</p>
-<pre><code>import "github.com/hackpatato/EaysTcpLib"</code></pre>
+<p>{{t "In another Go module, after publication, fetch the library with" "Yayınlandıktan sonra başka bir Go modülüne eklemek için"}} <code>go get github.com/hackpatato/EasyTcpLib</code>. {{t "The package name is" "Paket adı"}} <code>easytcp</code>.</p>
+<pre><code>import "github.com/hackpatato/EasyTcpLib"</code></pre>
 </section>
 <section id="deneme">
 <h2>{{t "Make your first connection" "İlk bağlantını kur"}}</h2>
@@ -99,7 +99,7 @@ printf 'cd "%s"\n' "$demo" &amp;&amp;
 cd "$demo" &amp;&amp; ./server</code></pre>
 <p>{{t "The server waits silently on 127.0.0.1:8443. Run the printed cd command in terminal 2, then run the client." "Sunucu 127.0.0.1:8443 adresinde sessizce bekler. Yazdırılan cd komutunu ikinci terminalde çalıştır ve istemciyi başlat."}}</p>
 <div class="label">Terminal 2</div><pre><code>./client</code></pre>
-<p class="success">{{t "Expected output" "Beklenen çıktı"}} &nbsp; <samp>Merhaba EaysTcp!</samp></p>
+<p class="success">{{t "Expected output" "Beklenen çıktı"}} &nbsp; <samp>Merhaba EasyTcp!</samp></p>
 <p>{{t "Stop the server with Ctrl+C. Keep both terminals in this temporary directory for all tutorials. Only the listening side needs key.pem. Never publish it. Share only cert.pem through a trusted channel." "Sunucuyu Ctrl+C ile durdur. Tüm örnekler için iki terminali de bu geçici dizinde bırak. key.pem yalnızca dinleyen uçta gerekir. Asla yayımlama. Sadece cert.pem dosyasını güvenilir bir kanaldan paylaş."}}</p>
 </section>
 <section id="akis">
@@ -116,7 +116,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <p>{{t "Use message mode on both ends. Start terminal 2 promptly after terminal 1. Both programs exit after one exchange." "İki uçta da mesaj modunu seç. İlk terminalden hemen sonra ikinciyi başlat. Tek alışverişten sonra iki program da kapanır."}}</p>
 <div class="label">Terminal 1</div><pre><code>./messages -server</code></pre>
 <div class="label">Terminal 2</div><pre><code>./messages</code></pre>
-<p>{{t "Ping checks that the peer responds. Send writes a message and Receive returns the echo" "Ping karşı uçtan yanıt geldiğini denetler. Send mesajı yollar ve Receive geri gelen mesajı alır"}} · <samp>Merhaba EaysTcp!</samp></p>
+<p>{{t "Ping checks that the peer responds. Send writes a message and Receive returns the echo" "Ping karşı uçtan yanıt geldiğini denetler. Send mesajı yollar ve Receive geri gelen mesajı alır"}} · <samp>Merhaba EasyTcp!</samp></p>
 <details><summary>examples/messages/main.go</summary><pre><code>{{highlight .messages}}</code></pre></details>
 <p>{{t "A data frame has a type byte (0x01), four bytes of big-endian payload length and the payload. Empty messages are valid. Raw streams do not add headers or negotiate modes." "Veri çerçevesi tür baytı (0x01), dört baytlık büyük bayt önce yazılan gövde uzunluğu ve gövdeden oluşur. Boş mesaj geçerlidir. Ham akış başlık eklemez ve mod seçimi yapmaz."}}</p>
 <p>{{t "EnablePing defaults to false. Enable it on both ends to exchange a setup frame (0x04). PING (0x02) and PONG (0x03) have no payload. The application schedules pings and keeps calling Receive. A message waiting for delivery can delay a PONG." "EnablePing varsayılan olarak kapalıdır. İki uçta açıldığında kurulum çerçevesi (0x04) gönderilir. PING (0x02) ve PONG (0x03) gövde taşımaz. Ping zamanlamasını uygulama yapar. Receive ile mesajları tüketmeye devam et. Teslim bekleyen bir mesaj PONG yanıtını geciktirebilir."}}</p>
@@ -157,11 +157,11 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <p>{{t "Each row shows a call. Check the returned error before using a connection or reply. Expand the source in the tutorials for complete programs." "Her satır bir çağrı gösterir. Bağlantıyı veya yanıtı kullanmadan önce dönen hatayı kontrol et. Tam program için örneklerin kaynak kodunu aç."}}</p>
 <h3>{{t "Connect and listen" "Bağlan ve dinle"}}</h3>
 <dl>
-<dt>eaystcp.Listen(addr, cert, key)</dt><dd>{{t "Load PEM file paths and start a TCP listener with default limits." "PEM dosya yollarını kullanarak varsayılan sınırlarla TCP dinleyicisi başlatır."}}</dd>
+<dt>easytcp.Listen(addr, cert, key)</dt><dd>{{t "Load PEM file paths and start a TCP listener with default limits." "PEM dosya yollarını kullanarak varsayılan sınırlarla TCP dinleyicisi başlatır."}}</dd>
 <dt>server.Listen(addr, cert, key)</dt><dd>{{t "Apply limits from your Server. Use port 0 for an OS-assigned port." "Server ayarlarını uygular. Portu işletim sisteminin seçmesi için 0 kullan."}}</dd>
 <dt>l.Addr()</dt><dd>{{t "Read the bound net.Addr. Use l.Addr().String() to get the address and port." "Dinlenen net.Addr değerini verir. Adres ve port için l.Addr().String() kullan."}}</dd>
 <dt>l.Accept()</dt><dd>{{t "Wait for a TLS stream. The caller owns the returned net.Conn and must close it." "TLS akışını bekler. Dönen net.Conn bağlantısını çağıran taraf kapatmalıdır."}}</dd>
-<dt>eaystcp.DialContext(ctx, addr)</dt><dd>{{t "Connect with system trust. The context covers TCP setup and the handshake." "Sistem kökleriyle bağlanır. Bağlam TCP kurulumunu ve el sıkışmasını kapsar."}}</dd>
+<dt>easytcp.DialContext(ctx, addr)</dt><dd>{{t "Connect with system trust. The context covers TCP setup and the handshake." "Sistem kökleriyle bağlanır. Bağlam TCP kurulumunu ve el sıkışmasını kapsar."}}</dd>
 <dt>client.DialContext(ctx, addr)</dt><dd>{{t "Use Client.Roots to choose trust anchors. After connection, set I/O deadlines separately." "Güven köklerini Client.Roots ile seçer. Bağlantıdan sonra okuma ve yazma sürelerini ayrıca ayarla."}}</dd>
 </dl>
 <h3>{{t "Exchange frames" "Çerçeve alışverişi"}}</h3>
@@ -176,21 +176,21 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <h3>{{t "Inspect and stop" "İzle ve durdur"}}</h3>
 <dl>
 <dt>l.Stats()</dt><dd>{{t "Take a snapshot of resource use and error counters." "Kaynak kullanımını ve hata sayaçlarını o anki değerleriyle verir."}}</dd>
-<dt>eaystcp.OpenSSLVersion()</dt><dd>{{t "Read the version loaded at runtime, useful for diagnostics." "Tanılama için çalışma anında yüklenen sürümü verir."}}</dd>
+<dt>easytcp.OpenSSLVersion()</dt><dd>{{t "Read the version loaded at runtime, useful for diagnostics." "Tanılama için çalışma anında yüklenen sürümü verir."}}</dd>
 <dt>l.Close()</dt><dd>{{t "Stop accepting and wake blocked Accept calls. Delivered streams stay open." "Yeni bağlantı alımını durdurur, bekleyen Accept çağrılarını uyandırır. Teslim edilmiş bağlantılar açık kalır."}}</dd>
 <dt>l.Shutdown(ctx)</dt><dd>{{t "Stop acceptance and wait for workers and active streams. Expiry forces remaining streams closed and returns the context error. Retry with a new context to await cleanup." "Kabulü durdurup çalışanları ve etkin bağlantıları bekler. Süre dolarsa kalanları kapatıp bağlam hatası döndürür. Temizliği beklemek için yeni bağlamla tekrar çağırabilirsin."}}</dd>
 </dl>
 <h3>{{t "Try the system trust store" "Sistem kökleriyle bağlan"}}</h3>
-<p>{{t "For a host with a system-trusted certificate use the function below. For the local self-signed certificate use the client example instead. Import context, net and the EaysTcp module." "Sistem köklerinin güvendiği bir sunucu için aşağıdaki işlevi kullan. Yerel deneme sertifikası için istemci örneğini kullan. context, net ve EaysTcp modülünü içe aktar."}}</p>
+<p>{{t "For a host with a system-trusted certificate use the function below. For the local self-signed certificate use the client example instead. Import context, net and the EasyTcp module." "Sistem köklerinin güvendiği bir sunucu için aşağıdaki işlevi kullan. Yerel deneme sertifikası için istemci örneğini kullan. context, net ve EasyTcp modülünü içe aktar."}}</p>
 <pre><code>func openStream(ctx context.Context, addr string) (net.Conn, error) {
-    return eaystcp.DialContext(ctx, addr)
+    return easytcp.DialContext(ctx, addr)
 }</code></pre>
 </section>
 <section id="sinirlar">
 <h2>{{t "Limits and metrics" "Sınırlar ve sayaçlar"}}</h2>
-<p>{{t "Zero values select defaults. This Go function sets tighter limits and prints the actual port. Call it with the demo PEM paths. The two functions below use context, fmt, time and the EaysTcp module." "Sıfır değerler varsayılanları seçer. Bu Go işlevi daha dar sınırlar koyar ve gerçek portu yazdırır. Deneme PEM yollarıyla çağır. Aşağıdaki iki işlev context, fmt, time ve EaysTcp modülünü kullanır."}}</p>
-<pre><code>func start(cert, key string) (*eaystcp.Listener, error) {
-    server := eaystcp.Server{
+<p>{{t "Zero values select defaults. This Go function sets tighter limits and prints the actual port. Call it with the demo PEM paths. The two functions below use context, fmt, time and the EasyTcp module." "Sıfır değerler varsayılanları seçer. Bu Go işlevi daha dar sınırlar koyar ve gerçek portu yazdırır. Deneme PEM yollarıyla çağır. Aşağıdaki iki işlev context, fmt, time ve EasyTcp modülünü kullanır."}}</p>
+<pre><code>func start(cert, key string) (*easytcp.Listener, error) {
+    server := easytcp.Server{
         MaxConnections: 32, MaxHandshakes: 4,
         HandshakeTimeout: 5 * time.Second,
     }
@@ -198,7 +198,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
     if err != nil {
         return nil, err
     }
-    fmt.Println(l.Addr(), l.Stats(), eaystcp.OpenSSLVersion())
+    fmt.Println(l.Addr(), l.Stats(), easytcp.OpenSSLVersion())
     return l, nil
 }</code></pre>
 <dl>
@@ -210,7 +210,7 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 </dl>
 <p><code>Active</code> · <code>Pending</code> · <code>MessageBytes</code> — {{t "delivered connections, pending connections and reserved body bytes." "teslim edilmiş bağlantılar, bekleyen bağlantılar ve ayrılan gövde baytları."}}</p>
 <p><code>Refused</code> · <code>HandshakeErrors</code> · <code>ProtocolErrors</code> · <code>AcceptTimeouts</code> — {{t "cumulative capacity rejections, handshake failures, protocol errors and sessions that completed TLS but missed delivery." "birikimli kapasite retleri, el sıkışma hataları, protokol hataları ve TLS bitmesine rağmen zamanında alınmayan oturumlar."}}</p>
-<pre><code>func stop(l *eaystcp.Listener) error {
+<pre><code>func stop(l *easytcp.Listener) error {
     ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
     defer cancel()
     return l.Shutdown(ctx)
@@ -219,21 +219,21 @@ cd "$demo" &amp;&amp; ./server</code></pre>
 <section id="test">
 <h2>{{t "Verify your build" "Derlemeyi doğrula"}}</h2>
 <p>{{t "From the repository root, require real loopback tests, then measure connection cycles and 32 KiB transfers. B/op measures Go allocations and excludes OpenSSL memory." "Depo kökünde gerçek yerel TCP testlerini zorunlu tut. Ardından bağlantı döngülerini ve 32 KiB aktarımı ölç. B/op Go tahsislerini gösterir, OpenSSL belleğini kapsamaz."}}</p>
-<pre><code>EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 ./...
-EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' \
+<pre><code>EASYTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 ./...
+EASYTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' \
   -bench '^BenchmarkTCP' -benchmem -benchtime=1s -count=3 -timeout 90s .</code></pre>
 <details><summary>Linux · {{t "10 minutes of TCP load" "10 dakikalık TCP yükü"}}</summary>
 <p>{{t "Each session sends 32 KiB and checks the echo. Compare rssKiB, heapKiB and fds at baseline and idle." "Her oturum 32 KiB gönderir ve yanıtı doğrular. baseline ve idle satırlarındaki rssKiB, heapKiB ve fds değerlerini karşılaştır."}}</p>
-<pre><code>EAYSTCP_REQUIRE_TCP=1 EAYSTCP_SOAK=10m go test -buildvcs=false \
+<pre><code>EASYTCP_REQUIRE_TCP=1 EASYTCP_SOAK=10m go test -buildvcs=false \
   -count=1 -v -timeout 12m -run '^TestTCPSoak$' .</code></pre></details>
 <details><summary>Linux · {{t "Three load and recovery cycles" "Üç tur yük ve dinlenme"}}</summary>
 <p>{{t "Compare idle samples after each three-minute cycle, ten seconds of rest and garbage collection. glibc counters cover the whole process. Unsupported values show -1." "Üçer dakika yük, on saniye dinlenme ve çöp toplama sonrasındaki idle değerlerini karşılaştır. glibc sayaçları sürecin tamamını kapsar. Destek yoksa -1 görünür."}}</p>
-<pre><code>EAYSTCP_REQUIRE_TCP=1 EAYSTCP_SOAK=3m EAYSTCP_SOAK_CYCLES=3 \
+<pre><code>EASYTCP_REQUIRE_TCP=1 EASYTCP_SOAK=3m EASYTCP_SOAK_CYCLES=3 \
   go test -buildvcs=false -count=1 -v -timeout 12m -run '^TestTCPSoak$' .</code></pre></details>
 </section>
 <section id="sorunlar">
 <h2>{{t "Troubleshooting" "Sorun giderme"}}</h2>
-<p>{{t "Match wrapped errors with errors.Is, for example" "Sarmalanmış hataları errors.Is ile karşılaştır. Örneğin"}} <code>errors.Is(err, eaystcp.ErrCapacity)</code>.</p>
+<p>{{t "Match wrapped errors with errors.Is, for example" "Sarmalanmış hataları errors.Is ile karşılaştır. Örneğin"}} <code>errors.Is(err, easytcp.ErrCapacity)</code>.</p>
 <details><summary>connection refused / address already in use</summary><p>{{t "Start the listener first. Stop the raw server before starting messages. Both use 8443. Chat uses 8444 and calculator uses 8445." "Önce dinleyiciyi başlat. Mesaj örneğinden önce ham sunucuyu durdur. İkisi de 8443 kullanır. Sohbet 8444, hesap makinesi 8445 kullanır."}}</p></details>
 <details><summary>x509</summary><p>{{t "Check the target IP and trusted certificate. Renew the one-day certificate in a new directory and restart both ends." "Hedef IP ve güvenilen sertifikayı kontrol et. Bir günlük sertifikayı yeni bir dizinde yenile ve iki ucu yeniden başlat."}}</p></details>
 <details><summary>OpenSSL / ErrProfile</summary><p>{{t "Check pkg-config, development headers and the required TLS profile on both ends. Verify the loaded version with OpenSSLVersion()." "pkg-config, geliştirme başlıkları ve iki uçtaki TLS profilini kontrol et. Yüklenen sürümü OpenSSLVersion() ile doğrula."}}</p></details>
@@ -242,6 +242,6 @@ EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' \
 <details><summary>io.ErrUnexpectedEOF / os.ErrDeadlineExceeded</summary><p>{{t "A frame ended early or a deadline expired. Discard partial data and reconnect in message mode. Check matching modes and idle time." "Çerçeve erken bitti veya süre doldu. Kısmi veriyi at ve mesaj modunda yeniden bağlan. İki uçtaki modu ve boşta geçen süreyi kontrol et."}}</p></details>
 <details><summary>socket: operation not permitted</summary><p>{{t "Use a terminal or CI runner that permits loopback sockets." "Yerel TCP bağlantılarına izin veren bir terminal veya CI ortamı kullan."}}</p></details>
 </section>
-<footer>EaysTcp · Go <a href="#ust">{{t "Back to top" "Başa dön"}} ↑</a></footer>
+<footer>EasyTcp · Go <a href="#ust">{{t "Back to top" "Başa dön"}} ↑</a></footer>
 </article></div></main>
 </body></html>

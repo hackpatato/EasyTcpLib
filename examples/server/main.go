@@ -6,11 +6,11 @@ import (
 	"net"
 	"time"
 
-	"github.com/hackpatato/EaysTcpLib"
+	"github.com/hackpatato/EasyTcpLib"
 )
 
 func main() {
-	l, err := eaystcp.Listen("127.0.0.1:8443", "cert.pem", "key.pem")
+	l, err := easytcp.Listen("127.0.0.1:8443", "cert.pem", "key.pem")
 	if err != nil {
 		log.Fatal(err)
 	}

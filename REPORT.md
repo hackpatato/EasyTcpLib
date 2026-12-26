@@ -1,4 +1,4 @@
-# EaysTcp prototip doğrulaması
+# EasyTcp prototip doğrulaması
 
 ## English verification summary
 
@@ -7,6 +7,10 @@ Linux amd64, Go 1.27.5 and OpenSSL 4.1.1 were used locally. Build, vet, loopback
 The earlier [TCP benchmark](#tampon-değişikliği-sonrası-tcp) reported a median of 2,580.93 MB/s for 32 KiB writes and 186.8 sequential connection cycles per second. These loopback measurements varied with CPU conditions. They do not establish multi-user capacity. Local vulnerability and selected leak checks reported no findings within their scope. Cross-platform CI results, OpenSSL advisory review and independent security review remain open.
 
 Linux amd64 üzerinde Go 1.27.5 ve OpenSSL 4.1.1 kullanıldı. İstemci Go TLS, sunucu cgo üzerinden OpenSSL kullanır. Anahtar anlaşması SecP384r1MLKEM1024, şifre takımı TLS_AES_256_GCM_SHA384, protokol TLS 1.3 olarak doğrulandı. Sunucu oturum biletlerini ve oturum önbelleğini kapatır. TLS Heartbeat kullanılmaz. Mesaj modunda isteğe bağlı PING/PONG desteği vardır. [TestOpenSSLVersion](lifecycle_test.go) yüklenen kitaplığın OpenSSL 4.1.1 olduğunu doğruladı.
+
+## Ad düzeltmesi · 26 Aralık 2026
+
+Go modül yolu `github.com/hackpatato/EasyTcpLib`, paket adı `easytcp` ve test değişkenlerinin ön eki `EASYTCP_` olarak düzeltildi. İki kılavuz yeniden üretildi. Derleme, vet, kılavuz güncellik testleri ve `EASYTCP_REQUIRE_TCP=1` ile normal ve yarış denetimli testler geçti. `git remote -v` yeni GitHub adresini her iki yönde de gösterdi. `git ls-remote origin HEAD` ile `d02fdfe` doğrulandı. Canlı Pages adresleri doğrulanmadı.
 
 ## Sonuçlar
 
@@ -36,7 +40,7 @@ Tam örnekleme açıkken test, süre sınırlarından ve çöp toplama turların
 Kullanıcının terminalinde `127.0.0.1:0` üzerinden [üç TCP testi](listener_test.go) de geçti. Paket toplam süresi 0,075 saniyeydi. Codex ortamında soket izni olmadığı için bu sonuçlar kullanıcının paylaştığı çıktıya dayanıyor.
 
 ```sh
-EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -v -count=1 -timeout 45s -run '^TestTCP' .
+EASYTCP_REQUIRE_TCP=1 go test -buildvcs=false -v -count=1 -timeout 45s -run '^TestTCP' .
 ```
 
 - `TestTCP` çift yönlü aktarımı doğruladı. İstemci TLS 1.3, `SecP384r1MLKEM1024` ve `TLS_AES_256_GCM_SHA384` bildirdi. [Sunucu](openssl.go) aynı profili doğruladıktan sonra bağlantıyı kabul etti.
@@ -72,7 +76,7 @@ Bağlantı süresi TCP kurulumu, TLS el sıkışması, kabul ve iki ucun kapanı
 ## Genişletilmiş kaynak testi
 
 ```sh
-EAYSTCP_EXTENDED=1 GOMAXPROCS=2 go test -buildvcs=false -count=1 -timeout 5m -memprofilerate=1 -v -run '^TestExtendedLifecycle$' .
+EASYTCP_EXTENDED=1 GOMAXPROCS=2 go test -buildvcs=false -count=1 -timeout 5m -memprofilerate=1 -v -run '^TestExtendedLifecycle$' .
 ```
 
 Linux üzerinde [TestExtendedLifecycle](lifecycle_test.go) aynı dinleyicide işletim sistemi borularıyla 1.000 TLS bağlantısı ve 1.000 iptal çalıştırdı. Son koşu 18,96 saniye sürdü. Her 100 döngüde alınan on örneğin tamamında 3 goroutine, 6 açık dosya tanıtıcısı ve 2 Go zamanlayıcı nesnesi ölçüldü. Etkin bağlantı, bekleyen bağlantı ve ayrılmış mesaj baytı sayaçları her örnekte sıfırdı. Bu test gerçek TCP soketlerini veya OpenSSL bellek kullanımını ölçmez.
@@ -99,7 +103,7 @@ go test -buildvcs=false -run '^$' -bench '^BenchmarkHandshake$' -count=5 -bencht
 
 ## Linux yük testi
 
-[TestPipeSoak ve TestTCPSoak](soak_linux_test.go) aynı TLS bağlantı ve mesaj denetimlerini kullanır. Yerel Linux koşusunda `EAYSTCP_PIPE_SOAK=30s go test -buildvcs=false -count=1 -v -timeout 70s -run '^TestPipeSoak$' .` işletim sistemi boruları üzerinden ısınma dışında 601 oturum tamamladı. Her oturumda 32 KiB mesajın tamamı geri alındı. Oturumlar arasında bütün dinleyici sayaçları sıfırdı.
+[TestPipeSoak ve TestTCPSoak](soak_linux_test.go) aynı TLS bağlantı ve mesaj denetimlerini kullanır. Yerel Linux koşusunda `EASYTCP_PIPE_SOAK=30s go test -buildvcs=false -count=1 -v -timeout 70s -run '^TestPipeSoak$' .` işletim sistemi boruları üzerinden ısınma dışında 601 oturum tamamladı. Her oturumda 32 KiB mesajın tamamı geri alındı. Oturumlar arasında bütün dinleyici sayaçları sıfırdı.
 
 | Aşama | Süreç RSS (KiB) | Go HeapAlloc (KiB) | Açık tanıtıcı | Goroutine |
 | --- | ---: | ---: | ---: | ---: |
@@ -128,7 +132,7 @@ Etkin oturum örneklerinde 9 tanıtıcı ve 3 goroutine görüldü. En yüksek �
 Linux amd64, Go 1.27.5 ve OpenSSL 4.1.1 ile aynı süreçte [TestPipeSoak](soak_linux_test.go) üç tur çalıştırıldı. Her turda 10 saniye yük, 2 saniye dinlenme ve ardından Go çöp toplama uygulandı. Isınma hariç 603 TLS oturumu 36,04 saniyede tamamlandı. Taşıma için işletim sistemi boruları kullanıldı.
 
 ```sh
-EAYSTCP_PIPE_SOAK=10s EAYSTCP_SOAK_CYCLES=3 go test -buildvcs=false -count=1 -timeout 90s -v -run '^TestPipeSoak$' .
+EASYTCP_PIPE_SOAK=10s EASYTCP_SOAK_CYCLES=3 go test -buildvcs=false -count=1 -timeout 90s -v -run '^TestPipeSoak$' .
 ```
 
 Bellek değerleri KiB cinsindendir. Oturum sayıları birikimlidir.
@@ -213,8 +217,8 @@ Son geçişte `gofmt` değişiklik bildirmedi. `GOFLAGS=-buildvcs=false` ile der
 
 26 Aralık 2026 tarihinde Linux üzerinde aşağıdaki kontroller tamamlandı.
 
-- Git origin adresine göre modül yolu `github.com/hackpatato/EaysTcpLib` oldu. Üç örnek ve Linux yük testinin içe aktarma yolları güncellendi. Kılavuz yeniden üretildi.
-- `go build -buildvcs=false ./...` ve `go vet -buildvcs=false ./...` geçti. `EAYSTCP_REQUIRE_TCP=1` ile `go test -buildvcs=false -count=1 ./...` ve `go test -buildvcs=false -race -count=1 -timeout 120s ./...` geçti. Kılavuzun güncellik testi de bu koşularda çalıştı.
+- İlk modül yolu o tarihteki Git origin adresine göre belirlendi. Üç örnek ve Linux yük testinin içe aktarma yolları güncellendi. Kılavuz yeniden üretildi.
+- `go build -buildvcs=false ./...` ve `go vet -buildvcs=false ./...` geçti. `EASYTCP_REQUIRE_TCP=1` ile `go test -buildvcs=false -count=1 ./...` ve `go test -buildvcs=false -race -count=1 -timeout 120s ./...` geçti. Kılavuzun güncellik testi de bu koşularda çalıştı.
 - [LeakSanitizer komutu](HANDOFF.md#bellek-incelemesi) iş parçacıklarını inceleme izniyle 9,696 saniyede geçti. TestPipeSoak, TestConnectionLifecycle ve TestTerminalErrorReleasesSlot için sızıntı raporlanmadı. Bu kısa boru ve yaşam döngüsü testi uzun TCP koşusundaki RSS artışının nedenini belirlemiyor.
 - Go 1.27.5 ve govulncheck v1.9.0 ile yerel `GOFLAGS=-buildvcs=false ./.tools/bin/govulncheck ./...` taraması bulgu bildirmedi. Modülde üçüncü taraf Go bağımlılığı yok. Sistem OpenSSL kitaplığı bu taramanın kapsamı dışında.
 - `git status --short`, `git ls-files`, `git ls-files -ci --exclude-standard` ve `git diff --cached` incelendi. İzlenen dosyalarda yerel anahtar, sertifika, ortam dosyası veya yerel araç görülmedi. İzlenen ve yok sayılan dosyaların kesişimi ile sahnelenmiş değişiklikler boştu. Kontrol mevcut çalışma ağacı ve dizinle sınırlı.
@@ -251,7 +255,7 @@ go test -buildvcs=false -c -o "$d/phases" .
 for cycle in 1 2 3; do
   for cpus in 8 8,10 8,10 8; do
     echo "$cpus"
-    GOMAXPROCS=24 EAYSTCP_REQUIRE_TCP=1 taskset -c "$cpus" "$d/phases" -test.run '^$' -test.bench '^BenchmarkConnectionPhases$' -test.benchtime=300x || exit 1
+    GOMAXPROCS=24 EASYTCP_REQUIRE_TCP=1 taskset -c "$cpus" "$d/phases" -test.run '^$' -test.bench '^BenchmarkConnectionPhases$' -test.benchtime=300x || exit 1
   done
 done
 ```
@@ -264,10 +268,10 @@ Derleme, vet, biçim kontrolü, gerçek TCP zorunlu normal testler ve yarış de
 
 Beş program `go build -buildvcs=false -o "$demo/" ./examples/...` ile geçici dizine derlendi. Bir günlük yerel sertifikayla ayrı süreçler arasında gerçek TCP kullanıldı.
 
-- Ham akış ve ping etkin mesaj örnekleri `Merhaba EaysTcp!` döndürdü.
+- Ham akış ve ping etkin mesaj örnekleri `Merhaba EasyTcp!` döndürdü.
 - `./chat -listen -addr 127.0.0.1:0` ile açılan eşe ikinci süreç yazdırılan adresle bağlandı. İki yönde “merhaba” ve “hi” doğrulandı. Dinleyen eşin /quit komutuyla iki süreç de başarıyla çıktı. İki ayrı fiziksel bilgisayar denenmedi.
 - Hesap makinesi geçici portta 8 + 4, −3 − 5, 6 × 7 ve 7 / 2 için sırasıyla 12, −8, 42 ve 3.5 döndürdü. Sıfıra bölme ve tanımsız işlem hatalarından sonra 1 + 9 için 10 döndürdü.
-- `go build -buildvcs=false ./...`, `go vet -buildvcs=false ./...` ve `gofmt -l *.go examples internal` sorunsuz tamamlandı. `EAYSTCP_REQUIRE_TCP=1` ile normal ve yarış denetimli testler geçti. Yeni testler satır sınırını, terminal kontrol karakterlerini, sohbet kapanışını, sayı ve işlem hatalarını denetler.
+- `go build -buildvcs=false ./...`, `go vet -buildvcs=false ./...` ve `gofmt -l *.go examples internal` sorunsuz tamamlandı. `EASYTCP_REQUIRE_TCP=1` ile normal ve yarış denetimli testler geçti. Yeni testler satır sınırını, terminal kontrol karakterlerini, sohbet kapanışını, sayı ve işlem hatalarını denetler.
 - `go run -buildvcs=false ./internal/guide` ile iki sayfa üretildi. `TestPublishedGuide` dil, örnek kaynakları, dahili bağlantılar ve güncelliği denetledi. Firefox ile yerel önizleme yapıldı. GitHub Pages yayını kullanıcıya ait.
 
 ## Kılavuz arayüzü

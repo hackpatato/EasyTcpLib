@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/hackpatato/EaysTcpLib"
+	"github.com/hackpatato/EasyTcpLib"
 )
 
 const address = "127.0.0.1:8443"
@@ -18,7 +18,7 @@ const address = "127.0.0.1:8443"
 func main() {
 	server := flag.Bool("server", false, "echo one message")
 	flag.Parse()
-	cfg := eaystcp.MessageConfig{
+	cfg := easytcp.MessageConfig{
 		EnablePing: true,
 		MaxBytes:   4096,
 		Timeout:    10 * time.Second,
@@ -34,8 +34,8 @@ func main() {
 	}
 }
 
-func serve(cfg eaystcp.MessageConfig) error {
-	l, err := eaystcp.Listen(address, "cert.pem", "key.pem")
+func serve(cfg easytcp.MessageConfig) error {
+	l, err := easytcp.Listen(address, "cert.pem", "key.pem")
 	if err != nil {
 		return err
 	}
@@ -52,7 +52,7 @@ func serve(cfg eaystcp.MessageConfig) error {
 	return c.Send(msg)
 }
 
-func call(cfg eaystcp.MessageConfig) error {
+func call(cfg easytcp.MessageConfig) error {
 	pem, err := os.ReadFile("cert.pem")
 	if err != nil {
 		return err
@@ -61,7 +61,7 @@ func call(cfg eaystcp.MessageConfig) error {
 	if !roots.AppendCertsFromPEM(pem) {
 		return fmt.Errorf("invalid certificate")
 	}
-	client := eaystcp.Client{Roots: roots}
+	client := easytcp.Client{Roots: roots}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	c, err := client.DialMessages(ctx, address, cfg)
@@ -72,7 +72,7 @@ func call(cfg eaystcp.MessageConfig) error {
 	if err := c.Ping(ctx); err != nil {
 		return err
 	}
-	if err := c.Send([]byte("Merhaba EaysTcp!")); err != nil {
+	if err := c.Send([]byte("Merhaba EasyTcp!")); err != nil {
 		return err
 	}
 	reply, err := c.Receive()

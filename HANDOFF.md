@@ -1,4 +1,4 @@
-# EaysTcp geliştirme ve devir notları
+# EasyTcp geliştirme ve devir notları
 
 ## English handoff
 
@@ -6,13 +6,13 @@ The latest work adds direct TCP chat, a server-side calculator, a connection tim
 
 The publication source is `docs/`. The owner will publish the site. Run `go run -buildvcs=false ./internal/guide` after editing examples or the bilingual template. After editing the TypeScript UI, run `tsc -p internal/guide` (TypeScript 5.9.3). Verify both generated pages with `go test -buildvcs=false ./internal/guide`. Keep the private key outside the repository. See the [quick start](README.md#quick-start), [test report](REPORT.md) and [open release checks](quests.md).
 
-EaysTcp, Go uygulamalarının TLS üzerinden TCP bağlantısı kurmasını kolaylaştırır. Uygulama sertifikayı, güven köklerini ve hedefi seçer. Anahtar anlaşması ve kayıt şifrelemesi TLS katmanında kalır. Proje prototip aşamasındadır.
+EasyTcp, Go uygulamalarının TLS üzerinden TCP bağlantısı kurmasını kolaylaştırır. Uygulama sertifikayı, güven köklerini ve hedefi seçer. Anahtar anlaşması ve kayıt şifrelemesi TLS katmanında kalır. Proje prototip aşamasındadır.
 
 ## Son devir · 26 Aralık 2026
 
 ### Yeni oturumda buradan başlayın
 
-[Görev listesinde](quests.md) 60 tamamlanmış, 4 açık madde var. [Son yerel kontroller](REPORT.md#sürüm-hazırlığı-kontrolleri) gerçek TCP zorunluyken geçti. Git origin adresi doğrulandı, modül yolu güncellendi. Commit veya yayın yapılmadı.
+[Görev listesinde](quests.md) 60 tamamlanmış, 4 açık madde var. [Son yerel kontroller](REPORT.md#sürüm-hazırlığı-kontrolleri) gerçek TCP zorunluyken geçti. `origin` adresi `https://github.com/hackpatato/EasyTcpLib.git` olarak güncellendi ve GitHub bağlantısı doğrulandı. Yayından sonra Pages bağlantılarını kontrol edin. Commit veya yayın yapılmadı.
 
 1. Önce yeni kod için Linux, macOS ve Windows CI çıktılarını, en düşük Go sürümünü ve CI güvenlik taramasını doğrulayın. Yerel govulncheck bulgu bildirmedi. OpenSSL duyuruları ve bağımsız güvenlik incelemesi açık.
 2. [Bağlantı süresi incelemesi](REPORT.md#bağlantı-süresinin-incelenmesi) tamamlandı. Aynı ikiliyle çekirdek seçimine göre 1,991 ve 4,096 ms ölçüldü. Tampon değişikliğine bağlı tutarlı bir yavaşlama bulunmadı. İleride [aşama ölçümünü](TESTING.md#bağlantı-süresini-aşamalara-ayırma) kullanın ve işlemci frekansını kaydedin. Üretim ayarları değişmedi.
@@ -22,7 +22,7 @@ EaysTcp, Go uygulamalarının TLS üzerinden TCP bağlantısı kurmasını kolay
 
 | Alan | Değişiklik ve ilgili dosyalar |
 | --- | --- |
-| Go modülü | [go.mod](go.mod) ve içe aktarma yolları Git origin adresiyle uyumlu hale getirildi. Modül yolu `github.com/hackpatato/EaysTcpLib`, paket adı `eaystcp`. |
+| Go modülü | [go.mod](go.mod) ve içe aktarma yollarındaki yazım hatası düzeltildi. Test değişkenleri artık `EASYTCP_` ile başlıyor. Modül yolu `github.com/hackpatato/EasyTcpLib`, paket adı `easytcp`. |
 | Performans | [BenchmarkConnectionPhases](benchmark_test.go) TCP kurulumu, istemcinin TLS görüşmesi, sunucuda kabul ve iki ucun kapanışını ayrı ölçüyor. [Dokuz TCP aktarım turunda](REPORT.md#tampon-değişikliği-sonrası-tcp) 32 KiB yazma başına 0 allocs/op raporlandı. Bu sayaç OpenSSL belleğini kapsamıyor. |
 | Sohbet | [examples/chat](examples/chat/main.go) iki eş arasında doğrudan çalışıyor. Biri `./chat -listen`, diğeri `./chat` çalıştırıyor. Boş mesaj oturumu sonlandırıyor. Dinleyen eş, bağlanan kullanıcının kimliğini doğrulamıyor. |
 | Hesap makinesi | [examples/calculator](examples/calculator/main.go) her bağlantıda bir ifade alıyor. `./calculator -server` hesabı yapıyor, `./calculator 6 '*' 7` istemcisi `OK 42` yanıtını yazdırıyor. İki örnek de [demo.Dial](examples/internal/demo/client.go) ile açık sertifikayı yüklüyor. |
@@ -34,7 +34,7 @@ EaysTcp, Go uygulamalarının TLS üzerinden TCP bağlantısı kurmasını kolay
 
 - Linux üzerinde derleme, vet, normal testler ve yarış denetimi geçti. [Beş örnek](REPORT.md#eğitim-örnekleri) aynı bilgisayardaki ayrı süreçler arasında gerçek TCP ile çalıştı. İki fiziksel makine arasında deneme yapılmadı.
 - [Arayüz testlerinde](REPORT.md#kılavuz-arayüzü) TypeScript tip denetimi, Go kılavuz testleri ve yerel Firefox kontrolleri geçti. Kopyalanan metin test işleviyle denetlendi. Sistem panosu ve canlı Pages adresleri doğrulanmadı.
-- Devir sırasında son commit `dedd785` idi. Yeni örnekler, TypeScript kaynakları, Go renklendiricisi ve bazı yayın dosyaları henüz Git tarafından izlenmiyordu. Yeni oturumda `git status --short -uall` ile güncel durumu kontrol edin. `git diff` tek başına izlenmeyen dosyaları göstermez.
+- Ad düzeltmesi sırasında son commit `d02fdfe` idi. Yeni oturumda `git status --short -uall` ile güncel durumu kontrol edin. `git diff` tek başına izlenmeyen dosyaları göstermez.
 - [Kılavuzun yeniden üretilmesi ve Pages yayını](#kullanım-kılavuzu-ve-github-pages) bölümünde kaynaklar ve çıktılar listeleniyor. Siteyi kullanıcı yayımlayacak.
 
 ### TCP ölçümünü tekrarlama
@@ -44,7 +44,7 @@ Depo kökünde çalıştırın.
 ```sh
 for process in 1 2 3; do
   echo "TCP benchmark process $process"
-  EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' -bench '^BenchmarkTCP' -benchmem -benchtime=1s -count=3 -timeout 90s . || break
+  EASYTCP_REQUIRE_TCP=1 go test -buildvcs=false -run '^$' -bench '^BenchmarkTCP' -benchmem -benchtime=1s -count=3 -timeout 90s . || break
 done
 ```
 
@@ -55,15 +55,15 @@ done
 **LeakSanitizer tamamlandı.** Önceki kısıtlı ortamda iş parçacığı incelemesi engellenmişti. İzinli Linux koşusunda [seçili testler](REPORT.md#sürüm-hazırlığı-kontrolleri) sızıntı bildirmeden geçti. Üretimde tcache veya Go paralelliğini değiştirmeyin. Gelecek TCP kayıtlarında idle satırlarındaki threads ve glibcUsedKiB değerlerini birlikte inceleyin.
 
 ```sh
-ASAN_OPTIONS=detect_leaks=1 EAYSTCP_PIPE_SOAK=2s EAYSTCP_SOAK_CYCLES=3 go test -buildvcs=false -asan -count=1 -timeout 90s -run '^(TestPipeSoak|TestConnectionLifecycle|TestTerminalErrorReleasesSlot)$' .
+ASAN_OPTIONS=detect_leaks=1 EASYTCP_PIPE_SOAK=2s EASYTCP_SOAK_CYCLES=3 go test -buildvcs=false -asan -count=1 -timeout 90s -run '^(TestPipeSoak|TestConnectionLifecycle|TestTerminalErrorReleasesSlot)$' .
 ```
 
 **İki gerçek TCP yük testi de tamamlandı.** Kullanıcının [üç turlu koşusu](REPORT.md#üç-turlu-gerçek-tcp-testi) 570,05 saniyede 10.803 oturumla geçti. Dinlenme örneklerinde 7 tanıtıcı ve 3 goroutine sabit kaldı. İlk ve son dinlenme arasında RSS +1.508 KiB, HeapAlloc +53 KiB, Sys − HeapReleased +568 KiB, glibc uordblks +133 KiB değişti. Son iki dinlenmede HeapAlloc 1.039 KiB idi. Bellek artışının kesin nedeni belirlenemedi. Bu verilerle OpenSSL’e özgü sızıntı tanısı konamaz.
 
 ### Yük testlerinin uygulama notları
 
-- [soak_linux_test.go](soak_linux_test.go) içinde `EAYSTCP_SOAK_CYCLES` eklendi. Varsayılan tek tur davranışı korunuyor. Birden fazla turda aynı süreç, TLS dinleyicisi ve sertifika kullanılıyor. Her oturum yeni bağlantı kuruyor. `TestSoakPlan` tur sayısını, süre hesabını ve hatalı girdileri sınar.
-- [internal/soakmem](internal/soakmem/allocator_linux.go) sadece Linux yük testlerinden çağrılır. Üretim bağlantı kodu ve TLS ayarları değişmedi. Go modül adı değişirse testin `github.com/hackpatato/EaysTcpLib/internal/soakmem` içe aktarma yolunu da güncelleyin.
+- [soak_linux_test.go](soak_linux_test.go) içinde `EASYTCP_SOAK_CYCLES` eklendi. Varsayılan tek tur davranışı korunuyor. Birden fazla turda aynı süreç, TLS dinleyicisi ve sertifika kullanılıyor. Her oturum yeni bağlantı kuruyor. `TestSoakPlan` tur sayısını, süre hesabını ve hatalı girdileri sınar.
+- [internal/soakmem](internal/soakmem/allocator_linux.go) sadece Linux yük testlerinden çağrılır. Üretim bağlantı kodu ve TLS ayarları değişmedi. Go modül adı değişirse testin `github.com/hackpatato/EasyTcpLib/internal/soakmem` içe aktarma yolunu da güncelleyin.
 - [CI](.github/workflows/test.yml), [Test komutları](TESTING.md#aynı-süreçte-yük-ve-dinlenme), kılavuz şablonu ve üretilen HTML güncellendi. Derleme, vet, normal testler, üç turlu race ve kılavuz testi geçti. CI sözdizimi denetlendi. GitHub üzerinde çalıştırıldığı doğrulanmadı.
 - [Yerel boru koşusu](REPORT.md#tekrarlı-yük-ve-dinlenme) 603 oturumla geçti. İlk ve üçüncü dinlenme arasında RSS +492 KiB, HeapAlloc +2 KiB ve glibc uordblks +100 KiB değişti. Dinlenme örneklerinde 6 tanıtıcı ve 3 goroutine görüldü.
 
@@ -129,14 +129,14 @@ go vet -buildvcs=false ./...
 go test -buildvcs=false -count=1 ./...
 go test -buildvcs=false -race -count=1 -timeout 120s ./...
 GOMAXPROCS=2 go test -buildvcs=false -count=1 -memprofilerate=1 -timeout 60s -v -run '^TestConnectionLifecycle$' .
-EAYSTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 -v -timeout 45s -run '^TestTCP' .
+EASYTCP_REQUIRE_TCP=1 go test -buildvcs=false -count=1 -v -timeout 45s -run '^TestTCP' .
 ```
 
 Son komut gerçek soket izni gerektirir. `net.Pipe` ve iki süreç arasındaki boru testleri TCP doğrulamasından ayrı değerlendirilir. Mesaj biçimi değişirse [CI](.github/workflows/test.yml) içindeki iki fuzz hedefini de çalıştırın. Yeni bir hatayı önce testle gösterin, düzeltmeden sonra aynı testi ve yarış denetimini tekrarlayın.
 
 ## GitHub ve sürüm hazırlığı
 
-- Modül yolu `github.com/hackpatato/EaysTcpLib`, paket adı `eaystcp`. [Git kontrolü](REPORT.md#sürüm-hazırlığı-kontrolleri) tamamlandı. Yayın öncesinde yeni değişiklikleri de kontrol edin.
+- Modül yolu `github.com/hackpatato/EasyTcpLib`, paket adı `easytcp`. [Git kontrolü](REPORT.md#sürüm-hazırlığı-kontrolleri) tamamlandı. Yayın öncesinde yeni değişiklikleri de kontrol edin.
 - `git status --short`, `git ls-files -ci --exclude-standard` ve `git diff --cached` çıktılarını inceleyin. İkinci komut, izlenen dosyalar arasında sonradan yok sayılanları gösterir. `.gitignore` önceki commit’leri temizlemez.
 - Gerçek anahtar, sertifika, ortam dosyası veya yerel araç eklemeyin. Test kimliklerini `identity` yardımcısıyla geçici dizinde üretin.
 - [Yerel TCP testleri](REPORT.md#yerel-tcp-doğrulaması) geçti. Üç işletim sistemindeki CI sonuçlarını kontrol edin ve bağımsız güvenlik incelemesini tamamlayın. Go bağımlılıkları ve çalışma anındaki OpenSSL sürümü ayrı denetlenir.

@@ -10,8 +10,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/hackpatato/EaysTcpLib"
-	"github.com/hackpatato/EaysTcpLib/examples/internal/demo"
+	"github.com/hackpatato/EasyTcpLib"
+	"github.com/hackpatato/EasyTcpLib/examples/internal/demo"
 )
 
 const maxLine = 4096
@@ -36,12 +36,12 @@ func main() {
 	}
 }
 
-func connect(address string, listen bool) (*eaystcp.MessageConn, error) {
-	cfg := eaystcp.MessageConfig{MaxBytes: maxLine, Timeout: 5 * time.Minute}
+func connect(address string, listen bool) (*easytcp.MessageConn, error) {
+	cfg := easytcp.MessageConfig{MaxBytes: maxLine, Timeout: 5 * time.Minute}
 	if !listen {
 		return demo.Dial(address, cfg)
 	}
-	l, err := eaystcp.Listen(address, "cert.pem", "key.pem")
+	l, err := easytcp.Listen(address, "cert.pem", "key.pem")
 	if err != nil {
 		return nil, err
 	}
