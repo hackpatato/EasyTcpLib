@@ -88,7 +88,7 @@ Heartbleed (CVE-2014-0160), eski OpenSSL sürümlerinin TLS Heartbeat işleme ko
 - [x] TLS tamamlandıktan sonra teslim süresi dolan bağlantıları ayrı say. Kapasitenin geri geldiğini ve sonraki bağlantının kullanılabildiğini doğrula. [TestAcceptTimeoutReleasesCapacity](listener_test.go)
 - [x] Aynı dinleyicide 1.000 bağlantı ve 1.000 iptal boyunca kaynakları ölç. [Genişletilmiş kaynak testi](REPORT.md#genişletilmiş-kaynak-testi)
 - [x] Depo kılavuzunu Go araç zincirine ve gerçek dizin yapısına göre güncelle. [AGENTS.md](AGENTS.md)
-- [x] [TCP benchmark’larını](README.md#yerel-tcp-performansı) gerçek soketlerle üç kez çalıştır. Ortamı, bağlantı hızını, Go tahsislerini ve aktarım hızını raporla. [Sonuçlar](REPORT.md#tcp-performans-sonuçları)
+- [x] [TCP benchmark’larını](TESTING.md#yerel-tcp-performansı) gerçek soketlerle üç kez çalıştır. Ortamı, bağlantı hızını, Go tahsislerini ve aktarım hızını raporla. [Sonuçlar](REPORT.md#tcp-performans-sonuçları)
 - [x] Linux yük testinde süreç belleğini, açık tanıtıcıları, goroutine ve dinleyici sayaçlarını kaydet. Ortak test akışını işletim sistemi borularıyla doğrula. [Sonuçlar](REPORT.md#linux-yük-testi)
 - [x] Uzun süreli gerçek TCP yükünde süreç belleğini, açık tanıtıcıları ve dinleyici sayaçlarını izle. Yük sona erdiğinde kaynakların durumunu kaydet. [12.001 oturumun sonuçları](REPORT.md#gerçek-tcp-yük-testi)
 - [x] GitHub depo yolu kesinleşince modül adını, örnekleri ve `soak_linux_test.go` içindeki `internal/soakmem` içe aktarma yolunu birlikte güncelle. Üç örneği yeniden derle ve kılavuzu yeniden üret. [Sonuçlar](REPORT.md#sürüm-hazırlığı-kontrolleri)
@@ -99,7 +99,7 @@ Heartbleed (CVE-2014-0160), eski OpenSSL sürümlerinin TLS Heartbeat işleme ko
 - [x] GitHub Pages için Türkçe kullanım kılavuzu ve çalıştırılabilir mesaj örneği hazırla. [Kılavuz](docs/tr.html) · [Güncellik testi](internal/guide/main_test.go)
 
 - [x] Aynı süreçte yük ve dinlenme turlarını destekle. Go ve glibc bellek ölçümlerini ayrı raporla. [603 oturumluk boru testi](REPORT.md#tekrarlı-yük-ve-dinlenme)
-- [x] [Üç turlu gerçek TCP testi](README.md#aynı-süreçte-yük-ve-dinlenme) ile dinlenme örneklerini karşılaştır. Sonuçları ve ölçüm sınırlarını kaydet. [10.803 oturumun sonuçları](REPORT.md#üç-turlu-gerçek-tcp-testi)
+- [x] [Üç turlu gerçek TCP testi](TESTING.md#aynı-süreçte-yük-ve-dinlenme) ile dinlenme örneklerini karşılaştır. Sonuçları ve ölçüm sınırlarını kaydet. [10.803 oturumun sonuçları](REPORT.md#üç-turlu-gerçek-tcp-testi)
 
 - [x] glibc önbelleği ve Go paralelliğinin ölçümlere etkisini sabit oturum sayısıyla karşılaştır. [32.400 oturumun sonuçları](REPORT.md#glibc-bellek-karşılaştırması)
 - [x] [LeakSanitizer denemesini](HANDOFF.md#bellek-incelemesi) desteklenen Linux ortamında tamamla ve tarama sonucunu kaydet. [Sonuçlar](REPORT.md#sürüm-hazırlığı-kontrolleri)

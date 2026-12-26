@@ -2,7 +2,7 @@
 
 ## English handoff
 
-The latest work adds direct TCP chat, a server-side calculator, a connection timing benchmark and a bilingual guide. Go renders the examples and highlights their source. TypeScript handles search, navigation and copying. Both README introductions disclose AI assistance. Local checks passed within the scope described in [REPORT.md](REPORT.md). The four release checks in [quests.md](quests.md) remain open.
+The latest work adds direct TCP chat, a server-side calculator, a connection timing benchmark and a bilingual guide. Go renders the examples and highlights their source. TypeScript handles search, navigation and copying. The bilingual README shares one set of demo commands. Detailed benchmark and memory test instructions live in [TESTING.md](TESTING.md). Local checks passed within the scope described in [REPORT.md](REPORT.md). The four release checks in [quests.md](quests.md) remain open.
 
 The publication source is `docs/`. The owner will publish the site. Run `go run -buildvcs=false ./internal/guide` after editing examples or the bilingual template. After editing the TypeScript UI, run `tsc -p internal/guide` (TypeScript 5.9.3). Verify both generated pages with `go test -buildvcs=false ./internal/guide`. Keep the private key outside the repository. See the [quick start](README.md#quick-start), [test report](REPORT.md) and [open release checks](quests.md).
 
@@ -15,7 +15,7 @@ EaysTcp, Go uygulamalarının TLS üzerinden TCP bağlantısı kurmasını kolay
 [Görev listesinde](quests.md) 60 tamamlanmış, 4 açık madde var. [Son yerel kontroller](REPORT.md#sürüm-hazırlığı-kontrolleri) gerçek TCP zorunluyken geçti. Git origin adresi doğrulandı, modül yolu güncellendi. Commit veya yayın yapılmadı.
 
 1. Önce yeni kod için Linux, macOS ve Windows CI çıktılarını, en düşük Go sürümünü ve CI güvenlik taramasını doğrulayın. Yerel govulncheck bulgu bildirmedi. OpenSSL duyuruları ve bağımsız güvenlik incelemesi açık.
-2. [Bağlantı süresi incelemesi](REPORT.md#bağlantı-süresinin-incelenmesi) tamamlandı. Aynı ikiliyle çekirdek seçimine göre 1,991 ve 4,096 ms ölçüldü. Tampon değişikliğine bağlı tutarlı bir yavaşlama bulunmadı. İleride [aşama ölçümünü](README.md#bağlantı-süresini-aşamalara-ayırma) kullanın ve işlemci frekansını kaydedin. Üretim ayarları değişmedi.
+2. [Bağlantı süresi incelemesi](REPORT.md#bağlantı-süresinin-incelenmesi) tamamlandı. Aynı ikiliyle çekirdek seçimine göre 1,991 ve 4,096 ms ölçüldü. Tampon değişikliğine bağlı tutarlı bir yavaşlama bulunmadı. İleride [aşama ölçümünü](TESTING.md#bağlantı-süresini-aşamalara-ayırma) kullanın ve işlemci frekansını kaydedin. Üretim ayarları değişmedi.
 3. Kullanıcı GitHub Pages yayınını kendisi yapacak. Kılavuzu TypeScript, Go, HTML ve CSS ile sürdürün.
 
 ### Bu oturumda neler değişti?
@@ -28,7 +28,7 @@ EaysTcp, Go uygulamalarının TLS üzerinden TCP bağlantısı kurmasını kolay
 | Hesap makinesi | [examples/calculator](examples/calculator/main.go) her bağlantıda bir ifade alıyor. `./calculator -server` hesabı yapıyor, `./calculator 6 '*' 7` istemcisi `OK 42` yanıtını yazdırıyor. İki örnek de [demo.Dial](examples/internal/demo/client.go) ile açık sertifikayı yüklüyor. |
 | Kılavuz | [Go şablonu](internal/guide/index.html) iki dili aynı kaynaktan üretiyor. [Renklendirici](internal/guide/highlight.go) Go kodunu HTML için kaçışlıyor. [TypeScript](internal/guide/guide.ts) aramayı, kopyalamayı, etkin bölümü ve dil değiştirirken aynı bölümde kalmayı yönetiyor. |
 | Tasarım | [CSS](docs/guide.css), [logo](docs/mark.svg) ve [TLS çizimi](docs/stack.svg) yenilendi. Kullanıcının seçtiği ana renkler `#6A0C0C`, `#A80000`, `#4B0082`, `#1F1F1F` ve `#E5E5E5`. |
-| Belgeler | [README](README.md) iki dilde kurulum, örnekler ve yapay zekâ desteği açıklaması içeriyor. [AGENTS.md](AGENTS.md) derleme adımlarını, [REPORT.md](REPORT.md) ölçümleri ve test kapsamını, [quests.md](quests.md) açık işleri kaydediyor. |
+| Belgeler | [README](README.md) iki dilde kısa bir giriş ve ortak deneme komutları içeriyor. Performans, yük ve bellek testlerinin komutları [TESTING.md](TESTING.md) dosyasına taşındı. [AGENTS.md](AGENTS.md) derleme adımlarını, [REPORT.md](REPORT.md) ölçümleri ve test kapsamını, [quests.md](quests.md) açık işleri kaydediyor. |
 
 ### Doğrulama ve yayın öncesi kontrol
 
@@ -50,7 +50,7 @@ done
 
 ### Bellek incelemesi
 
-[Deney sonuçları](REPORT.md#glibc-bellek-karşılaştırması) ve [tekrar komutları](README.md#linux-üzerinde-bellek-karşılaştırması) kaydedildi. [Linux testine](soak_linux_test.go) /proc/self/task üzerinden iş parçacığı sayısı ve isteğe bağlı TestPipeAllocationBatches eklendi. Üretim kodu değişmedi. 3 × 10.800 boru oturumu geçti. İlk ve son dinlenmede glibc farkı varsayılanda +155 KiB, tcache kapalıyken +15 KiB, GOMAXPROCS=1 ile 0 KiB oldu. Yaklaşık 67 KiB sıçramalar yeni iş parçacıklarıyla çakıştı. Bu, önceki TCP sonucuna olası bir açıklamadır. TCP çıktısında threads yoktu.
+[Deney sonuçları](REPORT.md#glibc-bellek-karşılaştırması) ve [tekrar komutları](TESTING.md#linux-üzerinde-bellek-karşılaştırması) kaydedildi. [Linux testine](soak_linux_test.go) /proc/self/task üzerinden iş parçacığı sayısı ve isteğe bağlı TestPipeAllocationBatches eklendi. Üretim kodu değişmedi. 3 × 10.800 boru oturumu geçti. İlk ve son dinlenmede glibc farkı varsayılanda +155 KiB, tcache kapalıyken +15 KiB, GOMAXPROCS=1 ile 0 KiB oldu. Yaklaşık 67 KiB sıçramalar yeni iş parçacıklarıyla çakıştı. Bu, önceki TCP sonucuna olası bir açıklamadır. TCP çıktısında threads yoktu.
 
 **LeakSanitizer tamamlandı.** Önceki kısıtlı ortamda iş parçacığı incelemesi engellenmişti. İzinli Linux koşusunda [seçili testler](REPORT.md#sürüm-hazırlığı-kontrolleri) sızıntı bildirmeden geçti. Üretimde tcache veya Go paralelliğini değiştirmeyin. Gelecek TCP kayıtlarında idle satırlarındaki threads ve glibcUsedKiB değerlerini birlikte inceleyin.
 
@@ -64,7 +64,7 @@ ASAN_OPTIONS=detect_leaks=1 EAYSTCP_PIPE_SOAK=2s EAYSTCP_SOAK_CYCLES=3 go test -
 
 - [soak_linux_test.go](soak_linux_test.go) içinde `EAYSTCP_SOAK_CYCLES` eklendi. Varsayılan tek tur davranışı korunuyor. Birden fazla turda aynı süreç, TLS dinleyicisi ve sertifika kullanılıyor. Her oturum yeni bağlantı kuruyor. `TestSoakPlan` tur sayısını, süre hesabını ve hatalı girdileri sınar.
 - [internal/soakmem](internal/soakmem/allocator_linux.go) sadece Linux yük testlerinden çağrılır. Üretim bağlantı kodu ve TLS ayarları değişmedi. Go modül adı değişirse testin `github.com/hackpatato/EaysTcpLib/internal/soakmem` içe aktarma yolunu da güncelleyin.
-- [CI](.github/workflows/test.yml), [README](README.md#aynı-süreçte-yük-ve-dinlenme), kılavuz şablonu ve üretilen HTML güncellendi. Derleme, vet, normal testler, üç turlu race ve kılavuz testi geçti. CI sözdizimi denetlendi. GitHub üzerinde çalıştırıldığı doğrulanmadı.
+- [CI](.github/workflows/test.yml), [Test komutları](TESTING.md#aynı-süreçte-yük-ve-dinlenme), kılavuz şablonu ve üretilen HTML güncellendi. Derleme, vet, normal testler, üç turlu race ve kılavuz testi geçti. CI sözdizimi denetlendi. GitHub üzerinde çalıştırıldığı doğrulanmadı.
 - [Yerel boru koşusu](REPORT.md#tekrarlı-yük-ve-dinlenme) 603 oturumla geçti. İlk ve üçüncü dinlenme arasında RSS +492 KiB, HeapAlloc +2 KiB ve glibc uordblks +100 KiB değişti. Dinlenme örneklerinde 6 tanıtıcı ve 3 goroutine görüldü.
 
 RSS, Go ve glibc değerlerini ayrı değerlendirin. glibc sayaçlarında -1 destek olmadığını gösterir. Sırf RSS arttığı için TLS kodunu değiştirmeyin.

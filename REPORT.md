@@ -51,11 +51,11 @@ Intel Core i7-14650HX üzerinde `go test -bench=. -benchtime=300ms -benchmem` il
 
 Aynı işlemcide `go test -run '^$' -bench '^Benchmark(Handshake|Transfer)$' -benchtime=1s -count=3 -benchmem .` ile alınan üç `net.Pipe` örneğinin ortanca değerleri 2,19 ms, 456,9 bağlantı/s ve 277,83 MB/s oldu. Aktarım hızı 231,44 ile 517,12 MB/s arasında değişti. Tüm tekrarlarda alınan bayt sayısı beklenen değerle eşleşti.
 
-[Yerel TCP performans ölçümleri](README.md#yerel-tcp-performansı) Linux CI işine eklendi. Codex ortamında soket açma izni olmadığı için iki TCP benchmark’ı atlandı. Git bilgilerine erişilemediği için `GOFLAGS=-buildvcs=false` ile derleme, `go vet ./...`, normal testler ve yarış denetimi çalıştırıldı. Soket gerektirmeyen testler geçti. Güncel `govulncheck` denemesi `vuln.go.dev` adresi çözümlenemediğinden sonuç vermedi.
+[Yerel TCP performans ölçümleri](TESTING.md#yerel-tcp-performansı) Linux CI işine eklendi. Codex ortamında soket açma izni olmadığı için iki TCP benchmark’ı atlandı. Git bilgilerine erişilemediği için `GOFLAGS=-buildvcs=false` ile derleme, `go vet ./...`, normal testler ve yarış denetimi çalıştırıldı. Soket gerektirmeyen testler geçti. Güncel `govulncheck` denemesi `vuln.go.dev` adresi çözümlenemediğinden sonuç vermedi.
 
 ## TCP performans sonuçları
 
-Kullanıcının terminalinde Linux amd64, Intel Core i7-14650HX üzerinde [yerel TCP komutuyla](README.md#yerel-tcp-performansı) iki benchmark da üçer kez geçti. Toplam süre 7,256 saniyeydi. Her aktarımda TLS 1.3, `SecP384r1MLKEM1024` ve `TLS_AES_256_GCM_SHA384` kaydedildi.
+Kullanıcının terminalinde Linux amd64, Intel Core i7-14650HX üzerinde [yerel TCP komutuyla](TESTING.md#yerel-tcp-performansı) iki benchmark da üçer kez geçti. Toplam süre 7,256 saniyeydi. Her aktarımda TLS 1.3, `SecP384r1MLKEM1024` ve `TLS_AES_256_GCM_SHA384` kaydedildi.
 
 | Ölçüm | 1. koşu | 2. koşu | 3. koşu | Ortanca |
 | --- | ---: | ---: | ---: | ---: |
@@ -84,7 +84,7 @@ Linux üzerinde [TestExtendedLifecycle](lifecycle_test.go) aynı dinleyicide iş
 Yukarıdaki gerçek TCP sonuçları değişiklik öncesine aittir. Bu inceleme Linux amd64 üzerinde Go 1.27.5, OpenSSL 4.1.1 ve `net.Pipe` kullanır. Testte istemci 32 KiB bloklar yazar, sunucu alır. Ölçüm iki ucun Go tahsislerini birlikte içerir.
 
 - Değişiklik öncesinde `BenchmarkTransfer` 65.621 B/op, 4 allocs/op ve 527,53 MB/s gösterdi. Örneklenen Go tahsis hacminin %99,34’ü [stream.receive](openssl.go) içindeki `BIO_write` çağrısına aitti. Bu değer bellekte kalıcı olarak tutulan miktarı ölçmez.
-- Aynı 16 KiB dizinin dilimini hem okumada hem cgo çağrısında kullanınca üç tekrarda 4, 0 ve 2 B/op ölçüldü. Her üçünde de raporlanan değer 0 allocs/op oldu. Hızlar 747,44, 830,72 ve 836,22 MB/s idi. Bu farkı gerçek TCP’ye genellemeden önce [TCP komutunu](README.md#yerel-tcp-performansı) yeniden çalıştırın.
+- Aynı 16 KiB dizinin dilimini hem okumada hem cgo çağrısında kullanınca üç tekrarda 4, 0 ve 2 B/op ölçüldü. Her üçünde de raporlanan değer 0 allocs/op oldu. Hızlar 747,44, 830,72 ve 836,22 MB/s idi. Bu farkı gerçek TCP’ye genellemeden önce [TCP komutunu](TESTING.md#yerel-tcp-performansı) yeniden çalıştırın.
 - `BenchmarkHandshake` için beş ayrı bellek içi turda 2,27, 2,37, 2,22, 2,40 ve 1,95 ms ölçüldü. Kullanıcının ilk TCP turundaki yavaşlığın nedeni belirsiz. Bu test TCP kurulumunu kapsamaz.
 - Derleme, vet, normal testler, yarış denetimi ve `GOEXPERIMENT=cgocheck2 go test -count=1 .` geçti. Yerel TCP gerektiren testler atlandı. Kılavuzdaki sertifika üretimi ve üç örneğin derlenmesi doğrulandı. Firefox başlangıçta çöktüğü için görsel doğrulama bekliyor.
 
@@ -113,7 +113,7 @@ Derleme, vet, normal testler, yarış denetimi ve kılavuz testi geçti. CI dosy
 
 ## Gerçek TCP yük testi
 
-Kullanıcının Linux terminalinde [TestTCPSoak](soak_linux_test.go) [10 dakikalık komutla](README.md#linux-üzerinde-uzun-süreli-tcp-testi) 600,04 saniyede geçti. Isınma dışında 12.001 ardışık TLS oturumunda 32 KiB mesaj gönderildi ve geri gelen içerik doğrulandı. Her oturumun sonunda tüm dinleyici sayaçları sıfırdı. Test 50 ms aralıkla oturum başlattığından yaklaşık 20 oturum/s bu senaryonun hızıdır. Azami kapasite ölçülmedi.
+Kullanıcının Linux terminalinde [TestTCPSoak](soak_linux_test.go) [10 dakikalık komutla](TESTING.md#linux-üzerinde-uzun-süreli-tcp-testi) 600,04 saniyede geçti. Isınma dışında 12.001 ardışık TLS oturumunda 32 KiB mesaj gönderildi ve geri gelen içerik doğrulandı. Her oturumun sonunda tüm dinleyici sayaçları sıfırdı. Test 50 ms aralıkla oturum başlattığından yaklaşık 20 oturum/s bu senaryonun hızıdır. Azami kapasite ölçülmedi.
 
 | Aşama | Süreç RSS (KiB) | Go HeapAlloc (KiB) | Açık tanıtıcı | Goroutine |
 | --- | ---: | ---: | ---: | ---: |
@@ -150,7 +150,7 @@ Derleme, vet, normal testler, üç turlu yarış denetimi, kılavuz testi ve CI 
 
 ## Üç turlu gerçek TCP testi
 
-Kullanıcının Linux terminalinde [TestTCPSoak](soak_linux_test.go) OpenSSL 4.1.1 ile 570,05 saniyede geçti. [Üç turlu komut](README.md#aynı-süreçte-yük-ve-dinlenme) aynı süreç ve dinleyicide tur başına 3 dakika yük ve 10 saniye dinlenme uyguladı. Her turda 3.601 ardışık TLS oturumu tamamlandı. Her oturumda 32 KiB mesajın geri gelen içeriği doğrulandı ve dinleyici sayaçları sıfırlandı.
+Kullanıcının Linux terminalinde [TestTCPSoak](soak_linux_test.go) OpenSSL 4.1.1 ile 570,05 saniyede geçti. [Üç turlu komut](TESTING.md#aynı-süreçte-yük-ve-dinlenme) aynı süreç ve dinleyicide tur başına 3 dakika yük ve 10 saniye dinlenme uyguladı. Her turda 3.601 ardışık TLS oturumu tamamlandı. Her oturumda 32 KiB mesajın geri gelen içeriği doğrulandı ve dinleyici sayaçları sıfırlandı.
 
 Bellek değerleri KiB, oturum sayıları birikimlidir. Dinlenme ölçümü Go çöp toplama sonrasındadır.
 
@@ -169,7 +169,7 @@ Başlangıçtan son dinlenmeye RSS 7.704 KiB arttı. Bunun 6.196 KiB’ı ilk tu
 
 ## glibc bellek karşılaştırması
 
-Linux amd64, glibc 2.44, Go 1.27.5 ve OpenSSL 4.1.1 kullanıldı. [TestPipeAllocationBatches](soak_linux_test.go) aynı test ikilisini üç ayrı süreçte eşzamanlı çalıştırdı. Her süreç aynı dinleyicide dokuz turda 1.200’er oturum açtı. Toplam 32.400 oturum geçti. Her oturumda 32 KiB mesaj doğrulandı. [Tekrar komutları](README.md#linux-üzerinde-bellek-karşılaştırması) karşılaştırmayı sıralı çalıştırır. Aktarım işletim sistemi boruları üzerinden yapıldı. Bu deneyde TCP koşusunun hız sınırı yoktur.
+Linux amd64, glibc 2.44, Go 1.27.5 ve OpenSSL 4.1.1 kullanıldı. [TestPipeAllocationBatches](soak_linux_test.go) aynı test ikilisini üç ayrı süreçte eşzamanlı çalıştırdı. Her süreç aynı dinleyicide dokuz turda 1.200’er oturum açtı. Toplam 32.400 oturum geçti. Her oturumda 32 KiB mesaj doğrulandı. [Tekrar komutları](TESTING.md#linux-üzerinde-bellek-karşılaştırması) karşılaştırmayı sıralı çalıştırır. Aktarım işletim sistemi boruları üzerinden yapıldı. Bu deneyde TCP koşusunun hız sınırı yoktur.
 
 Aşağıdaki değerler 1.200 ve 10.800 oturum sonrası birer saniyelik bekleme ve Go çöp toplama sonrasında alındı. Bellek birimi KiB.
 
@@ -236,7 +236,7 @@ Git geçmişinde değişiklik öncesi kaynak bulunmadı. Geçici kopyada yalnız
 
 ### İşlemci seçimi ve aşamalar
 
-[Yeni ölçüm](README.md#bağlantı-süresini-aşamalara-ayırma) ile güncel kodda CPU 0–23, 8 ve 10, 16 ve 17 kümelerinin her birinde beşer 250 bağlantılık tur çalıştı. Toplam sürenin yaklaşık %93–96’sı istemcinin TLS aşamasında geçti. Bu süre sunucu yanıtını ve zamanlayıcı beklemelerini de içerir.
+[Yeni ölçüm](TESTING.md#bağlantı-süresini-aşamalara-ayırma) ile güncel kodda CPU 0–23, 8 ve 10, 16 ve 17 kümelerinin her birinde beşer 250 bağlantılık tur çalıştı. Toplam sürenin yaklaşık %93–96’sı istemcinin TLS aşamasında geçti. Bu süre sunucu yanıtını ve zamanlayıcı beklemelerini de içerir.
 
 Ardından aynı ikili tek CPU ve iki CPU koşullarında üç kez A-B-B-A sırasıyla çalıştı. Her satır altı ayrı sürecin ortancalarını gösterir. Süreler ms cinsindendir. Her 50 ms’de izin verilen CPU’ların en yüksek `scaling_cur_freq` değeri örneklendi ve süreç başına ortancası alındı. Bu, işlem sırasında gerçekleşen saat hızının yaklaşık göstergesidir.
 
