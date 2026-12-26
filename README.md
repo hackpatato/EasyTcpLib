@@ -1,6 +1,6 @@
 # EaysTcp
 
-[English](#english) · [Türkçe](#türkçe) · [Developer guide](https://hackpatato.github.io/EaysTcpLib/) · [Türkçe kılavuz](https://hackpatato.github.io/EaysTcpLib/tr.html)
+[English](#english) · [Türkçe](#türkçe) · [Developer guide](https://hackpatato.github.io/EaysTcpLib/) · [Türkçe kılavuz](https://hackpatato.github.io/EaysTcpLib/tr.html) · [Apache License 2.0](LICENSE)
 
 ## English
 
